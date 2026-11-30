@@ -386,7 +386,7 @@ function Resumen({ c1, c2, par1, par2, combo, precioDe, yaEnCarrito, onCambiar }
       </div>
 
       <div className="grid grid-cols-3 gap-2 text-center text-[11px] text-muted">
-        {[["4 a 7 días", "se fabrica para ti"], ["Paga como quieras", "tarjeta, MSI, OXXO"], ["Cambio de talla", "sin costo"]].map(([t, s]) => (
+        {[["7 a 10 días", "se fabrica para ti"], ["Paga como quieras", "tarjeta, MSI, OXXO"], ["Cambio de talla", "sin costo"]].map(([t, s]) => (
           <div key={t} className="rounded-xl border border-border bg-surface px-1.5 py-2"><strong className="block text-text">{t}</strong>{s}</div>
         ))}
       </div>

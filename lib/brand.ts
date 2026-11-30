@@ -428,7 +428,7 @@ const BRANDS: Record<string, BrandConfig> = {
       editorialBody: "Piel que combina con todo — de la oficina al café. Así se ven en el día a día.",
       benefits: [
         { icon: "package", title: "Piel genuina", sub: "Hecho a mano en León" },
-        { icon: "truck", title: "Envío gratis", sub: "Entrega en 4–7 días hábiles" },
+        { icon: "truck", title: "Envío gratis", sub: "Entrega en 6–9 días hábiles" },
         { icon: "card", title: "Paga como quieras", sub: "Tarjeta, Mercado Pago o Aplazo" },
         { icon: "pin", title: "Todo México", sub: "Con factura disponible" },
       ],
@@ -438,7 +438,7 @@ const BRANDS: Record<string, BrandConfig> = {
         steps: [
           { icon: "pencil", title: "Eliges tu par", sub: "Modelo, color y talla MX 25–30." },
           { icon: "hammer", title: "Lo fabricamos a mano", sub: "Cada par se hace especialmente para ti." },
-          { icon: "sparkle", title: "Llega en 4–7 días", sub: "Envío gratis a todo México, con factura." },
+          { icon: "sparkle", title: "Llega en 6–9 días hábiles", sub: "Envío gratis a todo México, con factura." },
         ],
       },
       finalCta: {
@@ -457,7 +457,7 @@ const BRANDS: Record<string, BrandConfig> = {
       ],
       reassurance: {
         title: "¿No te queda? Te lo cambiamos",
-        body: "Si tu talla no queda como esperabas, el primer cambio es sin costo. Piel genuina, envío gratis y entrega en 4-7 días hábiles.",
+        body: "Si tu talla no queda como esperabas, el primer cambio es sin costo. Piel genuina, envío gratis y entrega en 6 a 9 días hábiles.",
       },
       // *asteriscos* marcan énfasis: el bullet llevaba <span> en línea antes de
       // moverse aquí, y perderlo habría restilado la PDP viva de Blade.
@@ -465,14 +465,16 @@ const BRANDS: Record<string, BrandConfig> = {
         "Envío *gratis* a todo México.",
         "Cambios solo por *talla* o *defecto de fabricación*; sin devoluciones por gusto.",
       ],
-      shippingMadeToOrder: "Entrega en *4 a 7 días hábiles* a todo México.",
+      shippingMadeToOrder: "Entrega en *6 a 9 días hábiles* a todo México.",
       shippingSized: "Primer cambio de talla *sin costo*.",
-      // 3-5 + 1-2 = los "4 a 7 días hábiles" que promete la ficha
-      merchant: { freeShipping: true, handlingDays: [3, 5], transitDays: [1, 2], returnDays: 30, refundType: "ExchangeRefund" },
+      // 5-7 + 1-2 = "6 a 9 días hábiles" ≈ los 8–13 días naturales medidos en
+      // pedidos reales (lib/fulfillment.ts FABRICA_DIAS + tránsito). Va a Google
+      // en el JSON-LD; la fecha que ve el comprador sale de ventanaEntrega().
+      merchant: { freeShipping: true, handlingDays: [5, 7], transitDays: [1, 2], returnDays: 30, refundType: "ExchangeRefund" },
       sizeHint: "Queda fiel a tu talla — pide tu número habitual.",
       chips: ["Piel genuina", "Hecho a mano en León"],
       checklist: [
-        "Lo hacemos a mano para ti y llega en 4–7 días hábiles",
+        "Lo hacemos a mano para ti y llega en 6 a 9 días hábiles",
         "¿No te queda? El primer cambio de talla es sin costo",
         "Envío gratis a todo México y garantía de 90 días",
       ],
@@ -503,7 +505,7 @@ const BRANDS: Record<string, BrandConfig> = {
     copy: {
       itemSingular: "par",
       itemPlural: "pares",
-      deliveryLine: "Envío gratis · entrega en 4 a 7 días hábiles a todo México.",
+      deliveryLine: "Envío gratis · entrega en 6 a 9 días hábiles a todo México.",
       madeToOrderLine: "Se fabrica a mano en León (7 a 10 días) y después viaja 1 a 3 días con la paquetería.",
       exchangeLine: "Si tu talla no queda como esperabas, el primer cambio es sin costo.",
       relatedNote: "Otros modelos hechos a mano, mismo envío gratis.",

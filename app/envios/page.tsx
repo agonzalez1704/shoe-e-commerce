@@ -33,7 +33,7 @@ export default function EnviosPage() {
       <h2>Tiempos de entrega</h2>
       <p>
         El tiempo total estimado de entrega es de{" "}
-        <strong>4 a 7 días hábiles</strong> a partir de que se confirma tu pago. Este tiempo incluye la fabricación
+        <strong>6 a 9 días hábiles</strong> a partir de que se confirma tu pago. Este tiempo incluye la fabricación
         y el envío. Los días hábiles no consideran fines de semana ni días festivos.
       </p>
 

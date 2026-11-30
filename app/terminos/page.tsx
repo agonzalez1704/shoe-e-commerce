@@ -26,7 +26,7 @@ export default function TerminosPage() {
       <h2>1. Productos y tiempos de entrega</h2>
       <p>
         Nuestro calzado es de piel y se elabora de forma artesanal. El tiempo estimado de entrega es de{" "}
-        <strong>4 a 7 días hábiles</strong> a partir de la confirmación del pago. Las cancelaciones aplican
+        <strong>6 a 9 días hábiles</strong> a partir de la confirmación del pago. Las cancelaciones aplican
         según la sección de Cambios y garantía.
       </p>
 

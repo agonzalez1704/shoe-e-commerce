@@ -54,7 +54,7 @@ export async function NoEncontrado({ modelo = false }: { modelo?: boolean }) {
               <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
                 {modelo ? "Te pueden gustar" : "Los más vendidos"}
               </h2>
-              <p className="mt-1.5 text-sm text-muted">Envío gratis a todo México · se fabrican en 4 a 7 días.</p>
+              <p className="mt-1.5 text-sm text-muted">Envío gratis a todo México · se fabrican en 7 a 10 días.</p>
             </div>
             <Link href="/products" className="group hidden items-center gap-1.5 text-sm font-medium text-accent sm:inline-flex">
               Ver todo

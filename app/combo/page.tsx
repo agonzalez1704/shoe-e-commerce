@@ -86,7 +86,7 @@ export default async function ComboEntrada() {
       </Link>
 
       <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs text-muted">
-        {[["Piel genuina", "hecha a mano en León"], ["4 a 7 días", "se fabrica para ti"], ["Cambio de talla", "sin costo"]].map(([t, s]) => (
+        {[["Piel genuina", "hecha a mano en León"], ["7 a 10 días", "se fabrica para ti"], ["Cambio de talla", "sin costo"]].map(([t, s]) => (
           <div key={t} className="rounded-xl border border-border bg-surface px-1.5 py-2.5"><strong className="block text-text">{t}</strong>{s}</div>
         ))}
       </div>

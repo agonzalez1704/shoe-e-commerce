@@ -7,7 +7,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useQueryState, parseAsString } from "nuqs";
 import { Check, X, ShieldCheck, Truck } from "@phosphor-icons/react";
-import { rangoEntrega } from "@/lib/entrega";
+import { ventanaEntrega } from "@/lib/fulfillment";
 import { formatCents } from "@/lib/money";
 import { addToCart } from "@/app/cart/actions";
 import { precioConPromo, precioPar, tarifaUnica, type ComboConfig } from "@/lib/pricing";
@@ -56,7 +56,7 @@ export function CompraPdp({
   sugeridos: ProductCard[];    // pares del combo para la invitacion
   sizeHint?: string;
   notaCompra?: string;         // "Primer cambio sin costo", junto a los botones
-  entrega?: { handlingDays: [number, number]; transitDays: [number, number] }; // para la fecha de llegada
+  entrega?: { handlingDays: [number, number]; transitDays: [number, number] }; // presente = sobre pedido: muestra la fecha de llegada
 }) {
   const router = useRouter();
   const [size, setSize] = useQueryState("talla", parseAsString.withOptions({ history: "replace" }));
@@ -70,7 +70,7 @@ export function CompraPdp({
   const [llegada, setLlegada] = useState<string | null>(null);
   useEffect(() => {
     setMontado(true);
-    if (entrega) setLlegada(rangoEntrega(entrega));
+    if (entrega) setLlegada(`Llega ${ventanaEntrega(new Date().toISOString()).texto}`);
   }, [entrega]);
 
   // Lo que antes vivia plegado al final, junto al boton: el cambio sin costo y
