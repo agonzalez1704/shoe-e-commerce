@@ -29,6 +29,8 @@ const FOTOS_NEGRO = new Set([
   "dallas__negro",
   "frosinone__negro",
   "frosinone__shedron",
+  "londres__cafe",
+  "londres__hueso-oxido",
   "londres__negro",
   "manchester__cafe-moka",
   "manchester__negro-cuello-de-toro",
