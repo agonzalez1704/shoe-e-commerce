@@ -49,7 +49,7 @@ Status legend: ✅ built · 🔜 build next · 🟡 needs a feature first (accou
 |---|-------|---------|--------|--------------|
 | 15 | **Abandoned checkout** (pago pendiente) | OXXO/SPEI unpaid 12h, cron `/api/cron/payment-reminders` | ✅ `sendPaymentReminderEmail` | recovers started-but-unpaid orders. True never-checked-out carts need email capture (not collected) |
 | 16 | **Back in stock** | admin restocks a variant | 🔜 | `restock_subscriptions` table exists |
-| 17 | **Review request** | fulfilled + 5 días (cron `/api/cron/review-requests`) | ✅ `sendReviewEmail` → `/resena/<token>` | verified-buyer reviews live |
+| 17 | **Review request** | entregado + 10–15 min (cron cada 5 min `/api/cron/review-requests`) | ✅ `sendReviewEmail` → `/resena/<token>` | verified-buyer reviews live |
 | 18 | Win-back / "te extrañamos" | no order in 90d | 📣 | order history |
 
 ## 5. Marketing / broadcasts (Resend Audiences + Broadcasts)

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requirePermiso, assertPermiso } from "@/lib/permisos-guard";
 import { stampOrderCfdi } from "@/lib/cfdi";
 import { sendShippedEmail, sendDeliveredEmail, sendVoucherEmail, linkSeguimiento } from "@/lib/email";
+import { paresDelPedido } from "@/lib/pares-pedido";
 import { notifyAdmins } from "@/lib/push";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { stageLabel, trackingUrlFor, ventanaEntrega } from "@/lib/fulfillment";
@@ -171,7 +172,7 @@ export async function setFulfillmentStage(orderId: string, stage: FulfillmentSta
 
   if (stage === "delivered") {
     const { data: o } = await supabase.from("orders").select("email, order_number").eq("id", orderId).maybeSingle();
-    if (o) await sendDeliveredEmail({ to: o.email, orderNumber: o.order_number });
+    if (o) await sendDeliveredEmail({ to: o.email, orderNumber: o.order_number, ...(await paresDelPedido(createAdminClient(), orderId)) });
   }
 
   // mirror the change to every admin device, including the one that made it —

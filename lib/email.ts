@@ -6,6 +6,7 @@ import { SITE_URL } from "@/lib/site";
 import { CUPON_RESENA } from "@/lib/reviews";
 import { carrierName } from "@/lib/fulfillment";
 import { CASH_CHAINS_SHORT } from "@/lib/payment-method";
+import { deliveredEmailHtml, reviewEmailHtml, usaSobre, type ParCorreo } from "@/lib/email-sobre";
 
 // Brand promises, not email plumbing: a lead time written for made-to-order
 // footwear was going out to every store's customers. Unset means the sentence
@@ -24,11 +25,14 @@ function button(href: string, label: string) {
 }
 
 // Send via Resend REST API (no SDK dep). Email failures must never break checkout.
-async function send(to: string, subject: string, html: string) {
+// "reintentar" = fallo pasajero (red, 429, 5xx o sin llave); "rechazado" = Resend
+// no lo aceptará aunque se repita (p. ej. correo mal escrito).
+export type ResultadoEnvio = "enviado" | "reintentar" | "rechazado";
+async function send(to: string, subject: string, html: string): Promise<ResultadoEnvio> {
   const key = process.env.RESEND_API_KEY;
   if (!key) {
     console.warn("[email] RESEND_API_KEY missing — skipping send:", subject);
-    return;
+    return "reintentar";
   }
   try {
     const res = await fetch("https://api.resend.com/emails", {
@@ -36,9 +40,12 @@ async function send(to: string, subject: string, html: string) {
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({ from: FROM, to, subject, html }),
     });
-    if (!res.ok) console.error("[email] resend error:", res.status, await res.text());
+    if (res.ok) return "enviado";
+    console.error("[email] resend error:", res.status, await res.text());
+    return res.status === 429 || res.status >= 500 ? "reintentar" : "rechazado";
   } catch (e) {
     console.error("[email] send failed:", e);
+    return "reintentar";
   }
 }
 
@@ -270,12 +277,18 @@ export async function sendProductionUpdateEmail(a: { to: string; orderNumber: st
 }
 
 // review request — sent a few days after fulfillment, links to the tokenized form
-export async function sendReviewEmail(a: { to: string; orderNumber: string; reviewUrl: string }) {
-  await send(
+export async function sendReviewEmail(
+  a: { to: string; orderNumber: string; reviewUrl: string; nombre?: string | null; pares?: ParCorreo[] },
+): Promise<ResultadoEnvio> {
+  if (usaSobre && a.pares?.length) {
+    const { subject, html } = reviewEmailHtml({ ...a, nombre: a.nombre ?? null, pares: a.pares });
+    return send(a.to, subject, html);
+  }
+  return send(
     a.to,
     `¿Cómo te quedaron? — pedido ${a.orderNumber}`,
     shell(`Cuéntanos qué te parecieron`,
-      `<p>Esperamos que estés disfrutando tu pedido <strong>${a.orderNumber}</strong>. Tu opinión ayuda a otros compradores y solo toma un minuto.</p>
+      `<p>Ya tienes tu pedido <strong>${a.orderNumber}</strong>. Tu opinión ayuda a otros compradores y solo toma un minuto.</p>
        <p>Deja tu reseña y comparte una foto con tus ${activeBrand.name} etiquetándonos en Instagram o Facebook: te regalamos
        <strong>${CUPON_RESENA.porcentaje}% de descuento o una cartera</strong> en tu siguiente compra, sin importar tu calificación.</p>
        <p style="margin-top:18px">${button(a.reviewUrl, "Dejar una reseña")}</p>`),
@@ -315,13 +328,20 @@ export async function sendTaggedPhotoRejectedEmail(a: { to: string; orderNumber:
 }
 
 // order delivered — admin marked the shipment delivered
-export async function sendDeliveredEmail(a: { to: string; orderNumber: string }) {
+export async function sendDeliveredEmail(
+  a: { to: string; orderNumber: string; nombre?: string | null; pares?: ParCorreo[] },
+) {
+  if (usaSobre && a.pares?.length) {
+    const { subject, html } = deliveredEmailHtml({ ...a, nombre: a.nombre ?? null, pares: a.pares });
+    await send(a.to, subject, html);
+    return;
+  }
   await send(
     a.to,
     `Tu pedido ${a.orderNumber} fue entregado`,
     shell(`¡Llegó tu pedido de ${activeBrand.name}! 🎉`,
       `<p>Tu pedido <strong>${a.orderNumber}</strong> fue entregado. Gracias por confiar en ${activeBrand.name} — esperamos que lo disfrutes.</p>
-       <p style="color:#71717a">En unos días te pediremos tu opinión; nos ayuda muchísimo.</p>`),
+       <p style="color:#71717a">En unos minutos te pediremos tu opinión; nos ayuda muchísimo.</p>`),
   );
 }
 

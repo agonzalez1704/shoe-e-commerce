@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { paresDelPedido } from "@/lib/pares-pedido";
 import { sendProductionUpdateEmail, sendShippedEmail, sendDeliveredEmail, linkSeguimiento } from "@/lib/email";
 import { ventanaEntrega, trackingUrlFor, diasDesde } from "@/lib/fulfillment";
 import { estadosDeGuias } from "@/lib/skydropx";
@@ -86,7 +87,7 @@ export async function GET(req: NextRequest) {
       // Una entrega de hace semanas se registra sin correo: avisar tarde confunde.
       // Sin fecha de envio (nunca se marco) cuenta desde la compra.
       if (diasDesde(o.shipped_at ?? o.created_at) <= 14) {
-        await sendDeliveredEmail({ to: o.email, orderNumber: o.order_number });
+        await sendDeliveredEmail({ to: o.email, orderNumber: o.order_number, ...(await paresDelPedido(admin, o.id)) });
         entregados++;
       } else {
         silenciosos++;

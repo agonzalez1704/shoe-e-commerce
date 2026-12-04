@@ -10,12 +10,12 @@ type Fit = "" | "runs_small" | "true_to_size" | "runs_large";
 const MAX_FOTOS = 3;
 
 export function ReviewForm({
-  token, productId, productName, detalle, imagen, publicada,
+  token, productId, productName, detalle, imagen, publicada, inicial = 0,
 }: {
-  token: string; productId: string; productName: string; detalle?: string; imagen?: string | null; publicada?: boolean;
+  token: string; productId: string; productName: string; detalle?: string; imagen?: string | null; publicada?: boolean; inicial?: number;
 }) {
   const router = useRouter();
-  const [rating, setRating] = useState(0);
+  const [rating, setRating] = useState(inicial);
   const [hover, setHover] = useState(0);
   const [fit, setFit] = useState<Fit>("");
   const [body, setBody] = useState("");

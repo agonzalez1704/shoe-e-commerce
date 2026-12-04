@@ -19,8 +19,16 @@ type Row = {
   } | null;
 };
 
-export default async function ReviewPage({ params }: { params: Promise<{ token: string }> }) {
+export default async function ReviewPage({
+  params, searchParams,
+}: {
+  params: Promise<{ token: string }>;
+  searchParams: Promise<{ estrellas?: string; p?: string }>;
+}) {
   const { token } = await params;
+  // Estrella tocada en el correo: llega marcada, pero nada se publica hasta enviar.
+  const { estrellas, p: productoTocado } = await searchParams;
+  const calificacion = /^[1-5]$/.test(estrellas ?? "") ? Number(estrellas) : 0;
   const admin = createAdminClient();
 
   const { data: order } = await admin
@@ -90,7 +98,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ token: 
             <h2 id="paso1" className="text-lg font-semibold">¿Qué tal te quedaron?</h2>
             {[...products.values()].map((p, i) => (
               <div key={p.id} className={i ? "border-t border-border pt-5" : ""}>
-                <ReviewForm token={token} productId={p.id} productName={p.name} detalle={p.detalle} imagen={p.imagen} publicada={publicadas.has(p.id)} />
+                <ReviewForm token={token} productId={p.id} productName={p.name} detalle={p.detalle} imagen={p.imagen} publicada={publicadas.has(p.id)} inicial={p.id === productoTocado ? calificacion : 0} />
               </div>
             ))}
           </section>
