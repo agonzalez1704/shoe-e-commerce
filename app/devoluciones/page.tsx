@@ -77,6 +77,11 @@ export default function DevolucionesPage() {
         <li>Devoluciones o reembolsos porque el modelo o el color no te gustó, o porque cambiaste de opinión.</li>
         <li>Pares usados, sin su empaque original o fuera de los plazos de arriba.</li>
       </ul>
+      <p className="text-sm">
+        * El reembolso solo procederá cuando el paquete haya sido entregado al cliente por la paquetería. No se
+        generará ningún reembolso en los casos en los que el cliente no haya recibido el paquete o se haya negado a
+        recibirlo.
+      </p>
 
       <h2>Cómo iniciar</h2>
       <p>
