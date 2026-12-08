@@ -72,6 +72,7 @@ export default async function ComisionesPage() {
       let total = 0;
       let owed = 0;
       let toConfirmCents = 0;
+      let toConfirmPairs = 0;
       const unmarkedIds: string[] = [];
       const toConfirmIds: string[] = [];
       const rows = os.map((o) => {
@@ -86,6 +87,7 @@ export default async function ComisionesPage() {
         if (marked && !confirmed) {
           toConfirmIds.push(o.id);
           toConfirmCents += cents;
+          toConfirmPairs += pairs;
         }
         return { ...o, pairs, cents, confirmed, marked };
       });
@@ -100,6 +102,7 @@ export default async function ComisionesPage() {
         unmarkedIds,
         toConfirmIds,
         toConfirmCents,
+        toConfirmPairs,
         rows,
       };
     });
@@ -216,12 +219,12 @@ export default async function ComisionesPage() {
                     <CommissionPayButton
                       orderIds={w.toConfirmIds}
                       kind="confirm"
-                      label={`Confirmar ${w.toConfirmIds.length} ${w.toConfirmIds.length === 1 ? "marcada" : "marcadas"} · ${mxn(w.toConfirmCents)}`}
+                      label={`Confirmar ${w.toConfirmPairs} ${w.toConfirmPairs === 1 ? "par" : "pares"} · ${mxn(w.toConfirmCents)}`}
                       className="nums flex-1 bg-green-600 text-white sm:flex-none"
                     />
                   ) : (
                     <span className="nums inline-flex items-center rounded-full bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-600 dark:text-amber-400">
-                      {w.toConfirmIds.length} por confirmar · {mxn(w.toConfirmCents)}
+                      {w.toConfirmPairs} {w.toConfirmPairs === 1 ? "par" : "pares"} por confirmar · {mxn(w.toConfirmCents)}
                     </span>
                   ))}
               </div>
