@@ -71,6 +71,7 @@ export default async function ComisionesPage() {
       let cum = 0;
       let total = 0;
       let owed = 0;
+      let toConfirmCents = 0;
       const unmarkedIds: string[] = [];
       const toConfirmIds: string[] = [];
       const rows = os.map((o) => {
@@ -82,7 +83,10 @@ export default async function ComisionesPage() {
         const marked = !!o.dev_commission_marked_at;
         if (!confirmed) owed += cents;
         if (!marked && !confirmed) unmarkedIds.push(o.id);
-        if (marked && !confirmed) toConfirmIds.push(o.id);
+        if (marked && !confirmed) {
+          toConfirmIds.push(o.id);
+          toConfirmCents += cents;
+        }
         return { ...o, pairs, cents, confirmed, marked };
       });
       const end = new Date(weekStart + "T12:00:00");
@@ -95,6 +99,7 @@ export default async function ComisionesPage() {
         owed,
         unmarkedIds,
         toConfirmIds,
+        toConfirmCents,
         rows,
       };
     });
@@ -204,14 +209,21 @@ export default async function ComisionesPage() {
                   label={isDev ? "Marcar semana" : "Ya pagué esta semana"}
                   className="flex-1 bg-accent text-accent-contrast sm:flex-none"
                 />
-                {isDev && (
-                  <CommissionPayButton
-                    orderIds={w.toConfirmIds}
-                    kind="confirm"
-                    label="Confirmar semana"
-                    className="flex-1 bg-green-600 text-white sm:flex-none"
-                  />
-                )}
+                {/* marcadas por el otro admin y aún sin confirmar: el dev las confirma
+                    de una vez; quien pagó solo ve cuántas esperan */}
+                {w.toConfirmIds.length > 0 &&
+                  (isDev ? (
+                    <CommissionPayButton
+                      orderIds={w.toConfirmIds}
+                      kind="confirm"
+                      label={`Confirmar ${w.toConfirmIds.length} ${w.toConfirmIds.length === 1 ? "marcada" : "marcadas"} · ${mxn(w.toConfirmCents)}`}
+                      className="nums flex-1 bg-green-600 text-white sm:flex-none"
+                    />
+                  ) : (
+                    <span className="nums inline-flex items-center rounded-full bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-600 dark:text-amber-400">
+                      {w.toConfirmIds.length} por confirmar · {mxn(w.toConfirmCents)}
+                    </span>
+                  ))}
               </div>
             </div>
             {/* phones: one row per order, data left, thumb-sized control right */}
