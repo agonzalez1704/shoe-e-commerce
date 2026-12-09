@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { Oswald } from "next/font/google";
 import { CORTE_NAVIDAD } from "@/lib/navidad";
 
@@ -27,39 +28,6 @@ const COPOS = [
   [4, 3, 0], [11, 2, 2.1], [19, 4, 4.3], [27, 2, 1.2], [35, 3, 3.4], [43, 2, 0.6],
   [51, 3, 2.8], [59, 2, 4.9], [66, 4, 1.7], [74, 2, 3.9], [82, 3, 0.3], [90, 2, 2.5], [96, 3, 4.1],
 ] as const;
-
-// Rama de pino con esferas. Dibujo propio; se refleja para la esquina derecha.
-function Rama({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 160 120" aria-hidden className={className}>
-      <g stroke="#2f7a4f" strokeWidth="3" strokeLinecap="round">
-        <path d="M0 18 C40 30 80 40 150 34" fill="none" stroke="#5b3a1e" strokeWidth="4" />
-        {Array.from({ length: 13 }, (_, i) => {
-          const x = 8 + i * 11;
-          const y = 20 + Math.sin(i / 3) * 6 + i * 0.9;
-          return (
-            <g key={i}>
-              <line x1={x} y1={y} x2={x + 9} y2={y - 14} />
-              <line x1={x} y1={y} x2={x + 10} y2={y + 14} />
-              <line x1={x} y1={y} x2={x + 13} y2={y - 4} stroke="#3f9463" />
-            </g>
-          );
-        })}
-      </g>
-      <line x1="46" y1="34" x2="46" y2="62" stroke="#d4a944" strokeWidth="1.2" />
-      <circle cx="46" cy="72" r="11" fill="#d62f2f" />
-      <rect x="42" y="59" width="8" height="5" rx="1" fill="#d4a944" />
-      <circle cx="42" cy="68" r="3" fill="#fff" opacity=".45" />
-      <line x1="98" y1="38" x2="98" y2="54" stroke="#d4a944" strokeWidth="1.2" />
-      <circle cx="98" cy="62" r="8" fill="#e8c158" />
-      <rect x="95" y="51" width="6" height="4" rx="1" fill="#b8892c" />
-      <circle cx="95" cy="59" r="2.2" fill="#fff" opacity=".5" />
-      <circle cx="22" cy="30" r="4" fill="#d62f2f" />
-      <circle cx="28" cy="34" r="4" fill="#b91c1c" />
-      <circle cx="132" cy="44" r="4" fill="#d62f2f" />
-    </svg>
-  );
-}
 
 // Cuenta regresiva al corte de Navidad. La hora sale del reloj del cliente: el
 // servidor (y el shell prerenderizado) pinta la misma caja con guiones, así no
@@ -90,8 +58,24 @@ export function CuentaNavidad() {
           style={{ left: `${left}%`, width: size, height: size, animation: `nieve ${7 + (left % 5)}s linear ${-delay}s infinite` }}
         />
       ))}
-      <Rama className="pointer-events-none absolute -left-4 -top-3 w-28 sm:w-40" />
-      <Rama className="pointer-events-none absolute -right-4 -top-3 w-28 -scale-x-100 sm:w-40" />
+      {/* Ramas generadas con Higgsfield (gpt_image_2_6 + quitar fondo). La
+          derecha va reflejada para que entre desde su esquina. */}
+      <Image
+        src="/navidad/rama-1.png"
+        alt=""
+        width={560}
+        height={376}
+        sizes="(min-width: 1024px) 240px, (min-width: 640px) 192px, 112px"
+        className="pointer-events-none absolute -left-3 -top-3 h-auto w-28 sm:w-48 lg:w-60"
+      />
+      <Image
+        src="/navidad/rama-2.png"
+        alt=""
+        width={560}
+        height={376}
+        sizes="(min-width: 1024px) 240px, (min-width: 640px) 192px, 112px"
+        className="pointer-events-none absolute -right-3 -top-3 h-auto w-28 -scale-x-100 sm:w-48 lg:w-60"
+      />
 
       <div className="relative mx-auto flex max-w-6xl flex-col items-center gap-3 px-5 pb-5 pt-7 sm:flex-row sm:justify-center sm:gap-8 sm:py-6">
         <p className="text-center text-xl font-bold uppercase leading-none tracking-wide sm:text-right sm:text-2xl">
