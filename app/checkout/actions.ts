@@ -172,7 +172,9 @@ async function rollbackOrder(orderId: string, input: CheckoutInput, intentoCobro
     if (o) {
       await notifyAdmins(
         intentoCobro
-          ? { title: "Pago rechazado", body: `${o.order_number} — ${mxn(o.total_cents)}. El carrito se devolvió al cliente.`, url: "/admin/orders", tag: `order-${orderId}` }
+          // Método y causa en el aviso: sin ellos no se distingue una tarjeta
+          // declinada de un proveedor de plazos mal activado en Conekta.
+          ? { title: `Pago rechazado · ${methodLabel(input.method)}`, body: `${o.order_number} — ${mxn(o.total_cents)} · ${causa.slice(0, 80)}. El carrito se devolvió al cliente.`, url: "/admin/orders", tag: `order-${orderId}` }
           : { title: "No se pudo iniciar el pago", body: `${methodLabel(input.method)} · ${mxn(o.total_cents)} · ${causa.slice(0, 80)}`, url: "/admin/orders", tag: `inicio-${orderId}` },
       );
     }
