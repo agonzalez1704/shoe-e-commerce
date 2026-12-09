@@ -14,6 +14,7 @@ import { Suspense } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { BarraPedido, CuentaIcono } from "@/components/PedidoReciente";
 import { BienvenidaSesion } from "@/components/BienvenidaSesion";
+import { AvisoTemporada } from "@/components/AvisoTemporada";
 import { listCategories } from "@/lib/catalog";
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from "@/lib/site";
 import { activeBrand, brandThemeCss } from "@/lib/brand";
@@ -110,6 +111,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </Suspense>
           <StorefrontOnly>
           <BienvenidaSesion />
+          <Suspense fallback={null}>
+            <AvisoTemporada />
+          </Suspense>
           {/* usePathname (para no pintarse en el propio pedido): con Cache
               Components necesita su Suspense o rompe el prerender. */}
           <Suspense fallback={null}>

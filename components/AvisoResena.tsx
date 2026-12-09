@@ -9,6 +9,7 @@ import { X } from "@phosphor-icons/react";
 import { campanaResenaPendiente } from "@/app/cuenta/actions";
 import { CUPON_RESENA } from "@/lib/reviews-shared";
 import { activeBrand } from "@/lib/brand";
+import { TEMPORADA_EN_VISITA } from "@/components/AvisoTemporada";
 
 type Pendiente = NonNullable<Awaited<ReturnType<typeof campanaResenaPendiente>>>;
 
@@ -33,9 +34,11 @@ export function AvisoResena() {
     if (FUERA.some((r) => pathname?.startsWith(r))) return;
     if (leer(sessionStorage, VISTO)) return;
     if (Date.now() - Number(leer(localStorage, CERRADO) ?? 0) < PAUSA_MS) return;
+    if (leer(sessionStorage, TEMPORADA_EN_VISITA)) return;
     guardar(sessionStorage, VISTO, "1");
     campanaResenaPendiente()
-      .then((r) => { if (r) { setP(r); setOpen(true); } })
+      // Si en esta visita ya salió el aviso de temporada, éste espera a la siguiente.
+      .then((r) => { if (r && !leer(sessionStorage, TEMPORADA_EN_VISITA)) { setP(r); setOpen(true); } })
       .catch(() => {});
   }, [pathname]);
 
