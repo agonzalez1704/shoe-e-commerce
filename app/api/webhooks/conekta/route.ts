@@ -83,7 +83,7 @@ export async function POST(req: NextRequest) {
     orderId: payment.order_id,
     chargeId: conektaOrderId,
     amountCents: payment.amount_cents,
-    method: payment.method as "card" | "oxxo" | "spei" | "aplazo",
+    method: payment.method as "card" | "oxxo" | "spei" | "aplazo" | "coppel" | "azteca" | "creditea",
   });
   if (!res.ok) return NextResponse.json({ error: res.error }, { status: 500 });
 

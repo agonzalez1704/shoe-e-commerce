@@ -6,6 +6,7 @@ import { SITE_URL } from "@/lib/site";
 import { CUPON_RESENA } from "@/lib/reviews";
 import { carrierName } from "@/lib/fulfillment";
 import { CASH_CHAINS_SHORT } from "@/lib/payment-method";
+import { BNPL, isBnpl, type BnplMethod } from "@/lib/bnpl";
 import { deliveredEmailHtml, reviewEmailHtml, usaSobre, type ParCorreo } from "@/lib/email-sobre";
 
 // Brand promises, not email plumbing: a lead time written for made-to-order
@@ -111,14 +112,14 @@ export async function sendVoucherEmail(
 
 // abandoned-checkout recovery — pending OXXO/SPEI still unpaid
 export async function sendPaymentReminderEmail(
-  a: { to: string; orderNumber: string; totalCents: number; method: "oxxo" | "spei" | "aplazo"; reference?: string; clabe?: string; voucherUrl?: string; expiresAt?: string | null; trackUrl: string },
+  a: { to: string; orderNumber: string; totalCents: number; method: "oxxo" | "spei" | BnplMethod; reference?: string; clabe?: string; voucherUrl?: string; expiresAt?: string | null; trackUrl: string },
 ) {
   const expires = a.expiresAt ? new Date(a.expiresAt).toLocaleString("es-MX") : null;
   // Aplazo no deja referencia ni CLABE que repetir: lo que falta es terminar la
   // solicitud, así que el correo lleva de vuelta a retomarla.
   const detail =
-    a.method === "aplazo"
-      ? `<p style="margin:0 0 8px">Te faltó terminar tu solicitud en Aplazo. Retómala desde tu pedido y págalo en quincenas.</p>`
+    isBnpl(a.method)
+      ? `<p style="margin:0 0 8px">Te faltó terminar tu solicitud en ${BNPL[a.method].label}. Retómala desde tu pedido y págalo a plazos.</p>`
       : a.method === "oxxo"
       ? `<p style="margin:0 0 8px">Paga en efectivo con esta referencia en ${CASH_CHAINS_SHORT} y +20,000 tiendas. <strong>No es válido en OXXO.</strong></p>
          <div class="mono" style="background:${M.tarjeta};border-radius:12px;padding:14px 16px;font-family:${MONO};font-size:16px;letter-spacing:1px;color:${M.texto}">${a.reference ?? ""}</div>`

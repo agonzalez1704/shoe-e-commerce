@@ -69,7 +69,7 @@ async function cobrar(hijo: Pendiente, method: ConektaMethod, cardTokenId?: stri
   try {
     const admin = createAdminClient();
     if (method === "card" && !cardTokenId) return { ok: false, error: "Falta el token de la tarjeta." };
-    if (method === "oxxo") return { ok: false, error: "El pago en efectivo ya no está disponible. Elige tarjeta o Aplazo." };
+    if (method === "oxxo") return { ok: false, error: "El pago en efectivo ya no está disponible. Elige otro método." };
 
     const ship = (hijo.shipping_address ?? {}) as Record<string, string>;
     const { data: items } = await admin

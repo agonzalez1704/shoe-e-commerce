@@ -12,6 +12,7 @@ import { activeBrand } from "@/lib/brand";
 import { MethodMark, StoreLogos, type Method } from "@/components/CheckoutForm";
 import type { ResultadoCobro } from "@/app/pedido/[orderNumber]/combo/cobro";
 import type { ConektaMethod } from "@/lib/conekta";
+import { BNPL, bnplDeLaMarca, isBnpl, type BnplMethod } from "@/lib/bnpl";
 
 // Cobro de un pedido pendiente con el MISMO lenguaje visual del checkout: chips
 // de método con logos, preview de tarjeta y la nota de seguridad de Conekta.
@@ -19,7 +20,7 @@ import type { ConektaMethod } from "@/lib/conekta";
 // pedido cuando el primer pago falló (con "Cancelar pedido"). `cobrar` y
 // `cambiar` llegan como server actions ya ligadas al pedido.
 
-type Metodo = Extract<Method, "card" | "oxxo" | "aplazo" | "mercadopago" | "paypal">;
+type Metodo = Extract<Method, "card" | "oxxo" | BnplMethod | "mercadopago" | "paypal">;
 
 const mxn = (c: number) => formatCents(c, "MXN", "es-MX");
 const CI = "h-12 w-full rounded-xl border border-border bg-surface px-3.5 text-sm text-text outline-none transition-colors placeholder:text-muted/70 focus:border-accent focus:ring-4 focus:ring-accent/10";
@@ -56,7 +57,7 @@ export function PagoComplemento({ cobrar, cambiar: cambiarAccion, cambiarTexto =
 
   const metodos: { id: Metodo; label: string; hint: string }[] = [
     { id: "card", label: "Tarjeta", hint: "Crédito o débito" },
-    ...(activeBrand.copy?.installments ? [{ id: "aplazo" as Metodo, label: activeBrand.copy.installments.provider, hint: "Págalo en quincenas" }] : []),
+    ...bnplDeLaMarca().map((id) => ({ id: id as Metodo, label: BNPL[id].label, hint: BNPL[id].hint })),
     ...(ppEnabled ? [{ id: "paypal" as Metodo, label: "PayPal", hint: "Tu cuenta PayPal" }] : []),
     ...(mpEnabled ? [{ id: "mercadopago" as Metodo, label: "Mercado Pago", hint: "Saldo o Mercado Crédito" }] : []),
   ];
@@ -207,8 +208,8 @@ export function PagoComplemento({ cobrar, cambiar: cambiarAccion, cambiarTexto =
             </div>
           </div>
         )}
-        {metodo === "aplazo" && (
-          <p className="mt-4 rounded-xl bg-accent-soft px-4 py-3 text-xs text-muted">Te llevamos a Aplazo para aprobar; al volver, tu pedido queda confirmado.</p>
+        {isBnpl(metodo) && (
+          <p className="mt-4 rounded-xl bg-accent-soft px-4 py-3 text-xs text-muted">Te llevamos a {BNPL[metodo].label} para aprobar; al volver, tu pedido queda confirmado.</p>
         )}
         {metodo === "paypal" && (
           <p className="mt-4 rounded-xl bg-accent-soft px-4 py-3 text-xs text-muted">Te llevamos a PayPal para pagar con tu cuenta. Al volver, tu pedido queda confirmado.</p>

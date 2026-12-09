@@ -14,6 +14,7 @@ import { SITE_URL } from "@/lib/site";
 import { notifyAdmins } from "@/lib/push";
 import { guardaPedidoReciente, urlPedido } from "@/lib/pedido-reciente";
 import { methodLabel } from "@/lib/payment-method";
+import { isBnpl, bnplDeLaMarca } from "@/lib/bnpl";
 import { formatCents } from "@/lib/money";
 
 const mxn = (c: number) => formatCents(c, "MXN", "es-MX");
@@ -198,7 +199,11 @@ async function runCheckout(
 ): Promise<CheckoutResult> {
   // Efectivo en tiendas salió de la tienda (2026-10): 3 de 26 pedidos se pagaban.
   if (input.method === "oxxo" || input.method === "spei") {
-    throw new Error("Ese método de pago ya no está disponible. Elige tarjeta, Mercado Pago o Aplazo.");
+    throw new Error("Ese método de pago ya no está disponible. Elige otro método.");
+  }
+  // Solo los plazos que la marca tiene activos en Conekta: otro fallaría al cobrar.
+  if (isBnpl(input.method) && !bnplDeLaMarca().includes(input.method)) {
+    throw new Error("Ese método de pago no está disponible. Elige otro método.");
   }
   // abuse guard: 10 checkout attempts / minute / IP (layered with the pending-order cap)
   const ip = await clientIp();
@@ -415,13 +420,13 @@ async function runCheckout(
   //     datos con que Meta casa la compra. Nunca rompe el checkout.
   await guardaAtribucionPedido(orderId);
 
-  // 6b. Aplazo también sale del sitio a aprobar un crédito, y `create_order` lo
+  // 6b. Aplazo (y todo pago a plazos) también sale del sitio a aprobar un crédito, y `create_order` lo
   //     dejó sin fecha de vencimiento igual que a MercadoPago. Sin ella el
   //     pedido nunca expira ni entra al recordatorio, así que se queda colgado
   //     para siempre reservando stock: 8 de 11 pedidos con Aplazo acabaron así.
   //     Mismo plazo que MP — la aprobación puede tomar horas y matarla a las 2
   //     costaría ventas reales.
-  if (input.method === "aplazo" && !created.expires_at) {
+  if (isBnpl(input.method) && !created.expires_at) {
     await admin
       .from("orders")
       .update({ expires_at: new Date(Date.now() + MP_EXPIRY_HOURS * 60 * 60 * 1000).toISOString() })

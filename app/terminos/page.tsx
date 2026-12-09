@@ -33,7 +33,7 @@ export default function TerminosPage() {
       <h2>2. Precios y pagos</h2>
       <ul>
         <li>Todos los precios están en pesos mexicanos (MXN) e incluyen IVA.</li>
-        <li>Aceptamos tarjeta de crédito/débito y Aplazo, procesados por Conekta, y Mercado Pago. No aceptamos pago en efectivo.</li>
+        <li>Aceptamos tarjeta de crédito/débito y pago a plazos con Aplazo, BanCoppel, Banco Azteca y Creditea, procesados por Conekta, y Mercado Pago. No aceptamos pago en efectivo.</li>
         <li>El pedido se confirma únicamente cuando el pago se acredita. Un pago que no se completa a tiempo cancela el pedido automáticamente.</li>
       </ul>
 

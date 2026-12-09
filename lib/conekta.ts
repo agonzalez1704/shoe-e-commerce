@@ -33,7 +33,9 @@ async function conekta<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
-export type ConektaMethod = "card" | "oxxo" | "spei" | "aplazo";
+import { BNPL, isBnpl, type BnplMethod } from "@/lib/bnpl";
+
+export type ConektaMethod = "card" | "oxxo" | "spei" | BnplMethod;
 
 type LineItem = { name: string; unit_price: number; quantity: number };
 
@@ -85,15 +87,18 @@ function paymentMethodBlock(a: CreateArgs) {
       return { type: "cash", expires_at: a.expiresAt }; // OXXO = cash
     case "spei":
       return { type: "spei", expires_at: a.expiresAt };
-    case "aplazo": // BNPL — redirect to Aplazo to approve installments
-      return {
-        type: "bnpl",
-        product_type: "aplazo_bnpl",
-        success_url: a.returnUrl,
-        failure_url: a.cancelUrl,
-        cancel_url: a.cancelUrl,
-      };
   }
+  if (isBnpl(a.method)) {
+    // BNPL (Aplazo, BanCoppel, Banco Azteca, Creditea) — redirect to approve the credit
+    return {
+      type: "bnpl",
+      product_type: BNPL[a.method].product,
+      success_url: a.returnUrl,
+      failure_url: a.cancelUrl,
+      cancel_url: a.cancelUrl,
+    };
+  }
+  throw new Error(`método no soportado: ${a.method}`);
 }
 
 export async function createConektaOrder(a: CreateArgs): Promise<ConektaOrder> {

@@ -18,12 +18,13 @@ import { trackMeta } from "@/components/MetaPixel";
 import { guardaCorreoCarrito } from "@/app/cart/actions";
 import { trackCheckout } from "@/components/AnalyticsBeacon";
 import { metaContentId } from "@/lib/meta-content";
+import { BNPL, bnplDeLaMarca, isBnpl, type BnplMethod } from "@/lib/bnpl";
 import {
   AlertDialog, AlertDialogPopup, AlertDialogHeader, AlertDialogTitle,
   AlertDialogDescription, AlertDialogFooter, AlertDialogClose,
 } from "@/components/ui/alert-dialog";
 
-export type Method = "card" | "oxxo" | "spei" | "aplazo" | "mercadopago" | "paypal";
+export type Method = "card" | "oxxo" | "spei" | BnplMethod | "mercadopago" | "paypal";
 
 declare global {
   interface Window {
@@ -55,11 +56,11 @@ const SAVE_FIELDS = ["name", "email", "phone", "line1", "neighborhood", "city", 
 // Efectivo en tiendas salió del checkout (2026-10): de 26 pedidos en 35 días se
 // pagaron 3, y los otros 23 apartaban inventario 3 días para nada. El camino de
 // código sigue para los pedidos que ya existen.
+// Los plazos (Aplazo, BanCoppel, Banco Azteca, Creditea) salen de la lista de la
+// marca: solo los que tiene activos en su cuenta de Conekta.
 const METHODS: { id: Method; label: string; hint: string }[] = [
   { id: "card", label: "Tarjeta", hint: "Crédito o débito" },
-  ...(activeBrand.copy?.installments
-    ? [{ id: "aplazo" as Method, label: activeBrand.copy.installments.provider, hint: "Págalo en quincenas" }]
-    : []),
+  ...bnplDeLaMarca().map((id) => ({ id: id as Method, label: BNPL[id].label, hint: BNPL[id].hint })),
 ];
 // Only offered when MERCADOPAGO_ACCESS_TOKEN is configured (see checkout/page.tsx).
 // Desde el 1-oct-2026 el antifraude de MP rechaza las tarjetas (cc_rejected_high_risk,
@@ -91,7 +92,7 @@ export function StoreLogos({ h = 15 }: { h?: number }) {
 export function MethodMark({ id }: { id: Method }) {
   if (id === "oxxo") return <LogoChip src="/pay/farmacias-ahorro.svg" alt="Efectivo en tiendas" h={14} />;
   if (id === "spei") return <LogoChip src="/pay/spei.svg" alt="SPEI" h={14} />;
-  if (id === "aplazo") return <LogoChip src="/pay/aplazo.png" alt="Aplazo" h={16} />;
+  if (isBnpl(id)) return <LogoChip src={BNPL[id].logo} alt={BNPL[id].label} h={BNPL[id].h} />;
   if (id === "mercadopago") return <LogoChip src="/pay/mercadopago.svg" alt="Mercado Pago" h={30} />;
   if (id === "paypal") return <LogoChip src="/pay/paypal.svg" alt="PayPal" h={16} />;
   return (
@@ -565,7 +566,7 @@ export function CheckoutForm({
     method === "card" ? `Pagar ${mxn(effectiveTotal)}`
     : method === "mercadopago" ? "Continuar a Mercado Pago"
     : method === "paypal" ? "Continuar a PayPal"
-    : method === "aplazo" ? "Continuar a Aplazo"
+    : isBnpl(method) ? `Continuar a ${BNPL[method].label}`
     : "Confirmar pedido";
 
   return (
@@ -754,9 +755,10 @@ export function CheckoutForm({
                 </div>
               </div>
             )}
-            {method === "aplazo" && (
+            {isBnpl(method) && (
               <p className="mt-4 rounded-xl bg-accent-soft px-4 py-3 text-xs text-muted">
-                Paga en quincenas sin tarjeta. Te llevamos a Aplazo para aprobar; al volver, tu pedido queda confirmado.
+                {method === "aplazo" ? "Paga en quincenas sin tarjeta. " : "Paga a plazos sin tarjeta. "}
+                Te llevamos a {BNPL[method].label} para aprobar tu crédito; al volver, tu pedido queda confirmado.
               </p>
             )}
             {method === "paypal" && (
@@ -896,7 +898,7 @@ export function CheckoutForm({
             <VisaMark />
             <MastercardMark />
             <AmexMark />
-            {activeBrand.copy?.installments && <LogoChip src="/pay/aplazo.png" alt="Aplazo" h={14} />}
+            {bnplDeLaMarca().map((id) => <LogoChip key={id} src={BNPL[id].logo} alt={BNPL[id].label} h={Math.min(BNPL[id].h, 14) - 2} />)}
             {ppEnabled && <LogoChip src="/pay/paypal.svg" alt="PayPal" h={14} />}
           </div>
           <p className="flex items-center justify-center gap-1 text-[11px] text-muted">

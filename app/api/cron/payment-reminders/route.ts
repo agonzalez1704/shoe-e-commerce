@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendPaymentReminderEmail } from "@/lib/email";
 import { SITE_URL } from "@/lib/site";
+import { isBnpl, type BnplMethod } from "@/lib/bnpl";
 
 const HOURS_AFTER_CREATED = 12;
 const BATCH = 50;
@@ -26,7 +27,7 @@ export async function GET(req: NextRequest) {
     .from("orders")
     .select("id, email, order_number, total_cents, payment_method")
     .eq("status", "pending")
-    .in("payment_method", ["oxxo", "spei", "aplazo"])
+    .in("payment_method", ["oxxo", "spei", "aplazo", "coppel", "azteca", "creditea"])
     .is("reminder_sent_at", null)
     .lt("created_at", cutoff)
     .gt("expires_at", nowIso) // still payable
@@ -47,13 +48,13 @@ export async function GET(req: NextRequest) {
       to: o.email,
       orderNumber: o.order_number,
       totalCents: o.total_cents,
-      method: o.payment_method as "oxxo" | "spei" | "aplazo",
+      method: o.payment_method as "oxxo" | "spei" | BnplMethod,
       reference: pay?.reference ?? undefined,
       clabe: pay?.clabe ?? undefined,
       voucherUrl: pay?.voucher_url ?? undefined,
       expiresAt: pay?.expires_at ?? null,
       trackUrl:
-        o.payment_method === "aplazo"
+        isBnpl(o.payment_method)
           ? `${SITE_URL}/pedido/${o.order_number}/pagar`
           : `${SITE_URL}/rastrear`,
     });

@@ -13,7 +13,7 @@ import { emitirCredito } from "@/lib/credito";
 
 const mxn = (c: number) => formatCents(c, "MXN", "es-MX");
 
-type PaidMethod = "card" | "oxxo" | "spei" | "aplazo" | "mercadopago" | "paypal";
+type PaidMethod = "card" | "oxxo" | "spei" | "aplazo" | "coppel" | "azteca" | "creditea" | "mercadopago" | "paypal";
 
 // Commit a paid order and fire the confirm-time side effects (email, Meta CAPI,
 // admin push, CFDI). Shared by the checkout (card cleared at once) and the

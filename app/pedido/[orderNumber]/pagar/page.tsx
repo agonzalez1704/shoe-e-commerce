@@ -11,6 +11,7 @@ import { formatCents } from "@/lib/money";
 import { CASH_CHAINS } from "@/lib/payment-method";
 import { SITE_URL } from "@/lib/site";
 import { activeBrand } from "@/lib/brand";
+import { isBnpl } from "@/lib/bnpl";
 
 // Ruta bloqueante a proposito: dinamica de punta a punta (sesion/pago); un
 // shell prerenderizado no aporta aqui.
@@ -99,8 +100,8 @@ export default async function PagarPedido({
     .limit(1)
     .maybeSingle();
 
-  // provider-hosted approval (Aplazo / card 3DS): bounce straight there
-  if (payment?.provider_charge_id && (order.payment_method === "aplazo" || order.payment_method === "card")) {
+  // provider-hosted approval (Aplazo y demás plazos / card 3DS): bounce straight there
+  if (payment?.provider_charge_id && (isBnpl(order.payment_method) || order.payment_method === "card")) {
     let url: string | undefined;
     try {
       const co = await getConektaOrder(payment.provider_charge_id);

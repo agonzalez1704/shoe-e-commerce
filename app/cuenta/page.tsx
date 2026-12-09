@@ -12,6 +12,7 @@ import { ligarPedidosDeInvitado } from "@/lib/cuenta";
 import { FIT_LABEL, CUPON_RESENA, pasoCampana } from "@/lib/reviews-shared";
 import { formatCents } from "@/lib/money";
 import { activeBrand } from "@/lib/brand";
+import { BNPL, isBnpl } from "@/lib/bnpl";
 
 export const instant = false; // dinámica de punta a punta (sesión/pedido)
 
@@ -356,7 +357,7 @@ function PedidoCard({ o: raw, paso }: { o: Record<string, unknown>; paso: Return
       <div className="flex flex-wrap gap-2">
         {o.status === "pending" ? (
           <Link href={`/pedido/${o.order_number}/pagar`} className="inline-flex h-10 items-center rounded-full bg-accent px-4 text-sm font-semibold text-accent-contrast">
-            {o.payment_method === "aplazo" ? "Continuar en Aplazo" : "Completar pago"} →
+            {isBnpl(o.payment_method) ? `Continuar en ${BNPL[o.payment_method].label}` : "Completar pago"} →
           </Link>
         ) : (
           <>

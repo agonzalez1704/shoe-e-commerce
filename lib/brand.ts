@@ -178,6 +178,9 @@ export type CopyConfig = {
   // BNPL anchor under the price. It is a claim about a provider the store must
   // actually have enabled, so it is per brand and hidden when unset.
   installments?: { provider: string; payments: number };
+  // Proveedores de pago a plazos activos en la cuenta de Conekta de la marca.
+  // Sin esto solo se ofrece Aplazo (si hay installments).
+  bnpl?: ("aplazo" | "coppel" | "azteca" | "creditea")[];
 };
 
 // The Meta Commerce feed. Same problem as the PDP: every one of these fields is
@@ -429,7 +432,7 @@ const BRANDS: Record<string, BrandConfig> = {
       benefits: [
         { icon: "package", title: "Piel genuina", sub: "Hecho a mano en León" },
         { icon: "truck", title: "Envío gratis", sub: "Entrega en 6–9 días hábiles" },
-        { icon: "card", title: "Paga como quieras", sub: "Tarjeta, Mercado Pago o Aplazo" },
+        { icon: "card", title: "Paga como quieras", sub: "Tarjeta, Mercado Pago o a plazos" },
         { icon: "pin", title: "Todo México", sub: "Con factura disponible" },
       ],
       howItWorks: {
@@ -510,8 +513,9 @@ const BRANDS: Record<string, BrandConfig> = {
       exchangeLine: "Si tu talla no queda como esperabas, el primer cambio es sin costo.",
       relatedNote: "Otros modelos hechos a mano, mismo envío gratis.",
       seoLine: "Calzado de piel hecho a mano en México, envío gratis.",
-      paymentNote: "Pagos con tarjeta, Mercado Pago y Aplazo. Facturación disponible.",
+      paymentNote: "Pagos con tarjeta, Mercado Pago, Aplazo, BanCoppel, Banco Azteca y Creditea. Facturación disponible.",
       installments: { provider: "Aplazo", payments: 6 },
+      bnpl: ["aplazo", "coppel", "azteca", "creditea"],
     },
     // 53111601 calzado · 53111600 la clase de calzado en el catálogo del SAT
     sat: { productCode: "53111601", consignmentCode: "53111600" },

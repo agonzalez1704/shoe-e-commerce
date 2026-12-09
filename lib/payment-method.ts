@@ -11,6 +11,9 @@ export function methodLabel(m: string): string {
     case "oxxo": return "Efectivo en tiendas";
     case "spei": return "SPEI";
     case "aplazo": return "Aplazo";
+    case "coppel": return "BanCoppel";
+    case "azteca": return "Banco Azteca";
+    case "creditea": return "Creditea";
     case "mercadopago": return "Mercado Pago";
     case "paypal": return "PayPal";
     default: return m.toUpperCase();
