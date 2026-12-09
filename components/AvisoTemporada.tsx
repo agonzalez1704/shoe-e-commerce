@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Dialog } from "@base-ui/react/dialog";
 import { Truck, X } from "@phosphor-icons/react";
+import Image from "next/image";
 import { activeBrand } from "@/lib/brand";
+import { llegaParaNavidad } from "@/lib/navidad";
 
 // Aviso de temporada alta: en diciembre las paqueterías mueven sus tiempos sin
 // avisar y no podemos prometer el rango de siempre. Sale una sola vez por
@@ -32,6 +34,7 @@ function FedexLogo({ className }: { className?: string }) {
 export function AvisoTemporada() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [navidad, setNavidad] = useState(false);
 
   useEffect(() => {
     if (Date.now() >= HASTA) return;
@@ -43,6 +46,7 @@ export function AvisoTemporada() {
     } catch {
       return;
     }
+    setNavidad(llegaParaNavidad());
     setOpen(true);
   }, [pathname]);
 
@@ -59,8 +63,16 @@ export function AvisoTemporada() {
           </Dialog.Close>
           <div className="space-y-4">
             <div className="flex items-center gap-3">
-              <span className="grid h-12 w-12 place-items-center rounded-full bg-accent-soft text-accent">
+              <span className="relative grid h-12 w-12 place-items-center rounded-full bg-accent-soft text-accent">
                 <Truck size={24} weight="fill" />
+                {/* Gorrito: Wikimedia Commons "Santa hat.svg", dominio público */}
+                <Image
+                  src="/navidad/gorro.png"
+                  alt=""
+                  width={320}
+                  height={223}
+                  className="pointer-events-none absolute -left-3 -top-5 h-auto w-11 -rotate-[18deg]"
+                />
               </span>
               <FedexLogo className="h-6 w-auto text-text" />
             </div>
@@ -70,6 +82,11 @@ export function AvisoTemporada() {
                 Tu pedido podría tardar unos días más
               </Dialog.Title>
             </div>
+            {navidad && (
+              <p className="inline-flex items-center gap-2 rounded-full bg-[#0f2a1d] px-3.5 py-1.5 text-[13px] font-semibold text-white">
+                <span aria-hidden>🎄</span> Aún llegan para Navidad
+              </p>
+            )}
             <Dialog.Description className="space-y-3 text-sm leading-relaxed text-muted">
               <span className="block">
                 En estas fechas FedEx y otras paqueterías ajustan sus tiempos de entrega por el volumen de envíos, y pueden

@@ -22,6 +22,7 @@ import { formatCents } from "@/lib/money";
 import { activeBrand, type HomeFeature } from "@/lib/brand";
 import { EditorialFeature } from "@/components/EditorialFeature";
 import { HeroCarousel } from "@/components/HeroCarousel";
+import { CuentaNavidad } from "@/components/CuentaNavidad";
 import { NoticiasBand } from "@/components/NoticiasBand";
 import { listNoticias } from "@/lib/noticias";
 import { SITE_NAME } from "@/lib/site";
@@ -82,6 +83,7 @@ export default async function Home() {
 
   return (
     <div className="reveal">
+      <CuentaNavidad />
       {slides.length > 1 ? <HeroCarousel slides={slides} /> : <Hero />}
       <Benefits />
       <BestSellers products={shelf} curated={curated} />
