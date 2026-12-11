@@ -282,6 +282,20 @@ const BRANDS: Record<string, BrandConfig> = {
       // y ya aprobadas, no material inventado para llenar el carrusel.
       slides: [
         {
+          // Lanzamiento Acrópolis en piel azul (dic 2026), primero por pedido del
+          // dueño. Estudio azul generado con Higgsfield desde fotos reales: el
+          // escritorio deja libre la mitad izquierda y el móvil (4:5) el piso de abajo.
+          image: "/blade-hero-acropolis-azul.webp",
+          imageMobile: "/blade-hero-acropolis-azul-movil.webp",
+          eyebrow: "Nuevo · Acrópolis",
+          titleTop: "Piel azul,",
+          titleBottom: "filo nuevo.",
+          body: "Acrópolis en piel genuina azul, hecho a mano en León. También en negro.",
+          ctaLabel: "Ver Acrópolis azul",
+          ctaHref: "/products/acropolis?color=azul",
+          badge: { label: "Nuevo", detail: "Acrópolis azul", href: "/products/acropolis?color=azul" },
+        },
+        {
           // Buen Fin 2026 (13–17 nov): portada del carrusel de redes extendida a
           // 16:9; en móvil va el feed 4:5 tal cual. Sale sola a las 0:00 del 18.
           hasta: "2026-11-18T06:00:00Z",
