@@ -283,8 +283,8 @@ const BRANDS: Record<string, BrandConfig> = {
       slides: [
         {
           // Lanzamiento Acrópolis en piel azul (dic 2026), primero por pedido del
-          // dueño. Estudio azul generado con Higgsfield desde fotos reales: el
-          // escritorio deja libre la mitad izquierda y el móvil (4:5) el piso de abajo.
+          // dueño. Bodegón orgánico (tela, madera) en luz azul, generado con Higgsfield
+          // desde fotos reales: el escritorio deja libre la mitad izquierda y el móvil (4:5) el piso de abajo.
           // Las 3 agujetas al frente son las que incluye el azul (negro, marino, blanco).
           image: "/blade-hero-acropolis-azul.webp",
           imageMobile: "/blade-hero-acropolis-azul-movil.webp",
