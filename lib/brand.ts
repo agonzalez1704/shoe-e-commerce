@@ -285,12 +285,13 @@ const BRANDS: Record<string, BrandConfig> = {
           // Lanzamiento Acrópolis en piel azul (dic 2026), primero por pedido del
           // dueño. Estudio azul generado con Higgsfield desde fotos reales: el
           // escritorio deja libre la mitad izquierda y el móvil (4:5) el piso de abajo.
+          // Las 3 agujetas al frente son las que incluye el azul (negro, marino, blanco).
           image: "/blade-hero-acropolis-azul.webp",
           imageMobile: "/blade-hero-acropolis-azul-movil.webp",
           eyebrow: "Nuevo · Acrópolis",
           titleTop: "Piel azul,",
           titleBottom: "filo nuevo.",
-          body: "Acrópolis en piel genuina azul, hecho a mano en León. También en negro.",
+          body: "Piel genuina azul, hecho a mano en León. Incluye 3 pares de agujetas: negro, azul marino y blanco.",
           ctaLabel: "Ver Acrópolis azul",
           ctaHref: "/products/acropolis?color=azul",
           badge: { label: "Nuevo", detail: "Acrópolis azul", href: "/products/acropolis?color=azul" },
