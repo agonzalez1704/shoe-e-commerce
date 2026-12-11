@@ -283,18 +283,18 @@ const BRANDS: Record<string, BrandConfig> = {
       slides: [
         {
           // Lanzamiento Acrópolis en piel azul (dic 2026), primero por pedido del
-          // dueño. Bodegón orgánico (tela, madera) en luz azul, generado con Higgsfield
-          // desde fotos reales: el escritorio deja libre la mitad izquierda y el móvil (4:5) el piso de abajo.
-          // Las 3 agujetas al frente son las que incluye el azul (negro, marino, blanco).
+          // dueño. Póster: bodegón orgánico en luz azul (Higgsfield, desde fotos
+          // reales) con logo y copy horneados ("Azul", guiño al título de la
+          // canción; el copy es propio). Las 3 agujetas son las que incluye el azul.
+          // Fuente HTML en acropolis-nuevos/ (no versionada). Botón abajo, sin badge:
+          // el logo ya va arriba a la izquierda.
           image: "/blade-hero-acropolis-azul.webp",
           imageMobile: "/blade-hero-acropolis-azul-movil.webp",
-          eyebrow: "Nuevo · Acrópolis",
-          titleTop: "Piel azul,",
-          titleBottom: "filo nuevo.",
-          body: "Piel genuina azul, hecho a mano en León. Incluye 3 pares de agujetas: negro, azul marino y blanco.",
+          eyebrow: "",
+          titleTop: "",
           ctaLabel: "Ver Acrópolis azul",
           ctaHref: "/products/acropolis?color=azul",
-          badge: { label: "Nuevo", detail: "Acrópolis azul", href: "/products/acropolis?color=azul" },
+          ctaAbajo: true,
         },
         {
           // Buen Fin 2026 (13–17 nov): portada del carrusel de redes extendida a
