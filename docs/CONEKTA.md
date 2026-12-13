@@ -523,6 +523,8 @@ export async function confirmarPagoExterno(a: {
 
   const res = await markOrderPaid({ orderId: order.id, chargeId: a.chargeId, amountCents: order.total_cents, method: a.method });
   if (!res.ok) return res;
+  const doble = await avisaPagoDoble(order.id, order.total_cents, a);
+  if (doble) return { ok: false, error: doble };
   if (revive) {
     await notifyAdmins({
       title: "Pago de un pedido vencido",
@@ -536,6 +538,56 @@ export async function confirmarPagoExterno(a: {
     await admin.from("payments").update({ provider: a.method }).eq("provider_charge_id", a.chargeId);
   }
   return { ok: true, orderId: order.id };
+}
+
+// commit_order marca 'succeeded' el cargo que paga el pedido. Si despues de
+// confirmar el nuestro no lo esta, otro cargo ya lo habia pagado: es un segundo
+// cobro. Marcarlo aqui evita repetir el aviso cuando el proveedor reintenta.
+// Devuelve el error de la base, o null.
+async function avisaPagoDoble(
+  orderId: string,
+  totalCents: number,
+  a: { orderNumber: string; chargeId: string; amountCents: number | null; method: PaidMethod },
+): Promise<string | null> {
+  const admin = createAdminClient();
+  const { data: pago, error } = await admin
+    .from("payments")
+    .select("status")
+    .eq("provider_charge_id", a.chargeId)
+    .maybeSingle();
+  if (error) return error.message;
+  if (pago?.status === "succeeded") return null;
+
+  if (pago) {
+    const { data: gano, error: updErr } = await admin
+      .from("payments")
+      .update({ status: "succeeded" })
+      .eq("provider_charge_id", a.chargeId)
+      .neq("status", "succeeded")
+      .select("id")
+      .maybeSingle();
+    if (updErr) return updErr.message;
+    if (!gano) return null; // otro webhook simultaneo ya aviso
+  } else {
+    const { error: insErr } = await admin.from("payments").insert({
+      order_id: orderId,
+      provider_charge_id: a.chargeId,
+      method: a.method,
+      amount_cents: a.amountCents ?? totalCents,
+      status: "succeeded",
+    });
+    if (insErr?.code === "23505") return null; // idem: provider_charge_id es unico
+    if (insErr) return insErr.message;
+  }
+
+  console.error("[pago doble]", a.orderNumber, a.chargeId);
+  await notifyAdmins({
+    title: "Posible pago doble",
+    body: `${a.orderNumber} ya estaba pagado y entró otro cobro (${methodLabel(a.method)}, ${a.chargeId}). Revisa si hay que reembolsar.`,
+    url: `/admin/orders/${orderId}`,
+    tag: `pago-doble-${a.chargeId}`,
+  });
+  return null;
 }
 
 // Guarda el cobro recien creado en Conekta. Si falla no se lanza: el cargo ya
@@ -588,9 +640,9 @@ Es el respaldo para los eventos de vencimiento que nunca llegan. Haz que la ruta
 
 ## Huecos que siguen abiertos
 
-Cuatro fallas del webhook se corrigieron el 12 de diciembre de 2026: pago a un pedido vencido, rechazo de un intento viejo, pago que no se pudo guardar y monto sin comparar. Quedan estas:
+Cinco fallas del webhook se corrigieron el 12 de diciembre de 2026: pago a un pedido vencido, rechazo de un intento viejo, pago que no se pudo guardar, monto sin comparar y pago doble sin aviso. Quedan estas:
 
-1. **Pago doble:** si el comprador paga dos intentos del mismo pedido, el segundo cobro se ignora sin aviso.
+1. **El pago doble se avisa, pero no se impide ni se reembolsa solo.** El reembolso se hace a mano. Si los dos pagos se confirman en el mismo instante, `commit_order` puede aceptar ambos sin aviso, porque no bloquea la fila del pedido.
 2. **Falla después de cobrar:** si la respuesta de Conekta se pierde (por ejemplo, por un corte de red), el checkout cancela el pedido aunque el cargo sí haya pasado. Si luego llega `order.paid`, el webhook lo revive o avisa, pero el carrito ya se devolvió y el comprador pudo pagar otra vez.
 3. **No se verifica la firma `DIGEST`.** La protección es el secreto en la URL y volver a consultar la orden. El secreto puede quedar en logs de acceso.
 4. **Vencimiento corto en tarjeta:** `create_order` da 30 minutos, y reintentar con otro método no lo amplía. El cron puede vencer un intento vivo; si se paga, el webhook lo revive.
@@ -626,6 +678,7 @@ Con llaves de prueba y las tarjetas de prueba de la documentación de Conekta (d
 - [ ] Al rechazar o vencer un pago, `payment_status` coincide con la expresión del webhook: la documentación no lista los valores.
 - [ ] Pago a un pedido vencido: se reactiva y llega el aviso.
 - [ ] El mismo webhook dos veces: ni inventario ni correo duplicados.
+- [ ] Dos intentos pagados del mismo pedido: un solo aviso de "Posible pago doble".
 - [ ] Webhook con secreto incorrecto: 401.
 - [ ] Pago a plazos: aprobar, cancelar y abandonar.
 - [ ] Pedido vencido: el cron libera el inventario.

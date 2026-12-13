@@ -145,6 +145,8 @@ export async function confirmarPagoExterno(a: {
 
   const res = await markOrderPaid({ orderId: order.id, chargeId: a.chargeId, amountCents: order.total_cents, method: a.method });
   if (!res.ok) return res;
+  const doble = await avisaPagoDoble(order.id, order.total_cents, a);
+  if (doble) return { ok: false, error: doble };
   if (revive) {
     await notifyAdmins({
       title: "Pago de un pedido vencido",
@@ -158,6 +160,56 @@ export async function confirmarPagoExterno(a: {
     await admin.from("payments").update({ provider: a.method }).eq("provider_charge_id", a.chargeId);
   }
   return { ok: true, orderId: order.id };
+}
+
+// commit_order marca 'succeeded' el cargo que paga el pedido. Si despues de
+// confirmar el nuestro no lo esta, otro cargo ya lo habia pagado: es un segundo
+// cobro. Marcarlo aqui evita repetir el aviso cuando el proveedor reintenta.
+// Devuelve el error de la base, o null.
+async function avisaPagoDoble(
+  orderId: string,
+  totalCents: number,
+  a: { orderNumber: string; chargeId: string; amountCents: number | null; method: PaidMethod },
+): Promise<string | null> {
+  const admin = createAdminClient();
+  const { data: pago, error } = await admin
+    .from("payments")
+    .select("status")
+    .eq("provider_charge_id", a.chargeId)
+    .maybeSingle();
+  if (error) return error.message;
+  if (pago?.status === "succeeded") return null;
+
+  if (pago) {
+    const { data: gano, error: updErr } = await admin
+      .from("payments")
+      .update({ status: "succeeded" })
+      .eq("provider_charge_id", a.chargeId)
+      .neq("status", "succeeded")
+      .select("id")
+      .maybeSingle();
+    if (updErr) return updErr.message;
+    if (!gano) return null; // otro webhook simultaneo ya aviso
+  } else {
+    const { error: insErr } = await admin.from("payments").insert({
+      order_id: orderId,
+      provider_charge_id: a.chargeId,
+      method: a.method,
+      amount_cents: a.amountCents ?? totalCents,
+      status: "succeeded",
+    });
+    if (insErr?.code === "23505") return null; // idem: provider_charge_id es unico
+    if (insErr) return insErr.message;
+  }
+
+  console.error("[pago doble]", a.orderNumber, a.chargeId);
+  await notifyAdmins({
+    title: "Posible pago doble",
+    body: `${a.orderNumber} ya estaba pagado y entró otro cobro (${methodLabel(a.method)}, ${a.chargeId}). Revisa si hay que reembolsar.`,
+    url: `/admin/orders/${orderId}`,
+    tag: `pago-doble-${a.chargeId}`,
+  });
+  return null;
 }
 
 // Guarda el cobro recien creado en Conekta. Si falla no se lanza: el cargo ya
