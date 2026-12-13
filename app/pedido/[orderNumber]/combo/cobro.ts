@@ -2,7 +2,7 @@
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createConektaOrder, type ConektaMethod } from "@/lib/conekta";
-import { markOrderPaid } from "@/lib/order-fulfillment";
+import { markOrderPaid, registraPago } from "@/lib/order-fulfillment";
 import { SITE_URL } from "@/lib/site";
 import { redirect } from "next/navigation";
 import { restoreCartFromOrder } from "@/app/cart/actions";
@@ -108,7 +108,7 @@ async function cobrar(hijo: Pendiente, method: ConektaMethod, cardTokenId?: stri
 
     // El metodo elegido queda en el pedido (nacio como mercadopago en el RPC).
     await admin.from("orders").update({ payment_method: method }).eq("id", hijo.id);
-    await admin.rpc("record_payment", {
+    await registraPago(hijo.order_number, {
       p_order_id: hijo.id,
       p_provider_charge_id: co.id,
       p_method: method,

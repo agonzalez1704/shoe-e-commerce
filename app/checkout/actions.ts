@@ -7,7 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createConektaOrder, type ConektaMethod } from "@/lib/conekta";
 import { createMpPreference } from "@/lib/mercadopago";
 import { createPaypalOrder } from "@/lib/paypal";
-import { markOrderPaid } from "@/lib/order-fulfillment";
+import { markOrderPaid, registraPago } from "@/lib/order-fulfillment";
 import { cookies, headers } from "next/headers";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { SITE_URL } from "@/lib/site";
@@ -410,7 +410,7 @@ async function runCheckout(
   const redirectUrl = co.next_action?.redirect_to_url?.url ?? pm.redirect_url;
 
   // 6. record the pending payment + voucher details (service role)
-  await admin.rpc("record_payment", {
+  await registraPago(created.order_number, {
     p_order_id: orderId,
     p_provider_charge_id: co.id,
     p_method: input.method,

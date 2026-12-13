@@ -22,6 +22,17 @@ export function isDeclined(p: ReturnParams): boolean {
   return isSet(p.order_id) && /error|declined|failed|denied/i.test(p.payment_status ?? "");
 }
 
+// Un pedido puede tener varios intentos (tarjeta rechazada -> Aplazo, o Mercado
+// Pago, que no guarda pago hasta cobrar). Solo el rechazo del intento vigente
+// cancela el pedido; el de uno viejo no puede tumbar al que sigue vivo.
+export function esIntentoVigente(
+  chargeId: string,
+  ultimo: { provider_charge_id: string | null; method: string | null } | null,
+  metodoPedido: string | null,
+): boolean {
+  return ultimo?.provider_charge_id === chargeId && ultimo.method === metodoPedido;
+}
+
 // ---- self-check ----
 export function _demo() {
   const a = (x: boolean, m: string) => { if (!x) throw new Error(m); };
@@ -38,5 +49,10 @@ export function _demo() {
   // Conekta card 3DS decline: has the charge id
   a(isDeclined({ order_id: "ord_abc", payment_status: "declined" }), "Conekta decline with charge id");
   a(!isDeclined({ order_id: "ord_abc", payment_status: "paid" }), "Conekta paid is not a decline");
+  const p = (id: string, method: string) => ({ provider_charge_id: id, method });
+  a(esIntentoVigente("ord_1", p("ord_1", "card"), "card"), "single attempt is current");
+  a(!esIntentoVigente("ord_1", p("ord_2", "aplazo"), "aplazo"), "older attempt must not cancel");
+  a(!esIntentoVigente("ord_1", p("ord_1", "card"), "mercadopago"), "buyer switched to Mercado Pago");
+  a(!esIntentoVigente("ord_1", null, "card"), "unrecorded attempt does not cancel");
   return "ok";
 }

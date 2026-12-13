@@ -10,10 +10,11 @@ import { SITE_URL } from "@/lib/site";
 import { formatCents } from "@/lib/money";
 import { ventanaEntrega } from "@/lib/fulfillment";
 import { emitirCredito } from "@/lib/credito";
+import type { Database } from "@/types/database";
 
 const mxn = (c: number) => formatCents(c, "MXN", "es-MX");
 
-type PaidMethod = "card" | "oxxo" | "spei" | "aplazo" | "coppel" | "azteca" | "creditea" | "mercadopago" | "paypal";
+export type PaidMethod = "card" | "oxxo" | "spei" | "aplazo" | "coppel" | "azteca" | "creditea" | "mercadopago" | "paypal";
 
 // Commit a paid order and fire the confirm-time side effects (email, Meta CAPI,
 // admin push, CFDI). Shared by the checkout (card cleared at once) and the
@@ -107,37 +108,73 @@ export async function markOrderPaid(opts: {
 // La usa markOrderPaid y la reconciliacion del cron (reenvio de las que no
 // llegaron). event_id = numero de pedido: Meta junta los reenvios y la copia
 // del navegador en una sola compra.
-// Pago aprobado en un proveedor con redireccion (Mercado Pago, PayPal): casa el
-// pago con el pedido por su numero, valida el monto y lo confirma. Revive un
-// pedido ya vencido: el comprador pudo pagar despues de que lo liberamos, y todo
-// se fabrica sobre pedido, asi que volver a apartar no cuesta nada.
+// Pago aprobado en un proveedor (Conekta, Mercado Pago, PayPal): casa el pago
+// con el pedido por su numero, valida el monto y lo confirma. Revive un pedido
+// ya vencido: el comprador pudo pagar despues de que lo liberamos, y todo se
+// fabrica sobre pedido, asi que volver a apartar no cuesta nada.
 export async function confirmarPagoExterno(a: {
   orderNumber: string;
   chargeId: string;
   amountCents: number | null; // lo que el proveedor dice que cobro
-  method: "mercadopago" | "paypal";
+  method: PaidMethod;
 }): Promise<{ ok: true; orderId: string } | { ok: false; error: string }> {
   const admin = createAdminClient();
-  const { data: order } = await admin
+  const { data: order, error: orderErr } = await admin
     .from("orders")
-    .select("id, total_cents, status")
+    .select("id, total_cents, status, paid_at")
     .eq("order_number", a.orderNumber)
     .maybeSingle();
+  if (orderErr) return { ok: false, error: orderErr.message };
   if (!order) return { ok: false, error: `sin pedido ${a.orderNumber}` };
 
   if (a.amountCents != null && a.amountCents !== order.total_cents) {
     return { ok: false, error: `monto ${a.amountCents} no coincide con ${order.total_cents} (${a.orderNumber})` };
   }
-  if (order.status === "cancelled") {
+  // Con paid_at ya se habia pagado y alguien lo cancelo despues: un webhook
+  // repetido no debe revivirlo.
+  const revive = order.status === "cancelled" && !order.paid_at;
+  if (revive) {
     console.error(`[${a.method}] reviviendo pedido cancelado con pago aprobado:`, a.orderNumber, a.chargeId);
-    await admin.from("orders").update({ status: "pending", payment_method: a.method }).eq("id", order.id);
+    const { error } = await admin
+      .from("orders")
+      .update({ status: "pending", payment_method: a.method })
+      .eq("id", order.id)
+      .eq("status", "cancelled");
+    if (error) return { ok: false, error: error.message };
   }
 
   const res = await markOrderPaid({ orderId: order.id, chargeId: a.chargeId, amountCents: order.total_cents, method: a.method });
   if (!res.ok) return res;
+  if (revive) {
+    await notifyAdmins({
+      title: "Pago de un pedido vencido",
+      body: `${a.orderNumber} — pagaron después de que se canceló. Se reactivó; revisa que haya existencia.`,
+      url: `/admin/orders/${order.id}`,
+      tag: `order-${order.id}-revivido`,
+    });
+  }
   // commit_order deja provider='conekta' en payments; se corrige al real.
-  await admin.from("payments").update({ provider: a.method }).eq("provider_charge_id", a.chargeId);
+  if (a.method === "mercadopago" || a.method === "paypal") {
+    await admin.from("payments").update({ provider: a.method }).eq("provider_charge_id", a.chargeId);
+  }
   return { ok: true, orderId: order.id };
+}
+
+// Guarda el cobro recien creado en Conekta. Si falla no se lanza: el cargo ya
+// existe y cancelar el pedido seria peor. El webhook lo casa por numero de pedido.
+export async function registraPago(
+  orderNumber: string,
+  args: Database["public"]["Functions"]["record_payment"]["Args"],
+) {
+  const { error } = await createAdminClient().rpc("record_payment", args);
+  if (!error) return;
+  console.error("[record_payment]", orderNumber, args.p_provider_charge_id, error.message);
+  await notifyAdmins({
+    title: "No se guardó un cobro de Conekta",
+    body: `${orderNumber} — ${args.p_provider_charge_id}. Revisa en Conekta si se pagó.`,
+    url: `/admin/orders/${args.p_order_id}`,
+    tag: `order-${args.p_order_id}-registro`,
+  });
 }
 
 export async function reportarCompraMeta(orderId: string) {

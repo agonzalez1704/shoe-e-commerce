@@ -74,6 +74,7 @@ export type ConektaOrder = {
   payment_status: string;     // 'paid' | 'pending_payment' | 'declined' | ...
   amount: number;
   charges: { data: ConektaCharge[] };
+  metadata?: { order_number?: string }; // lo que mandamos al crear la orden
   // 3DS challenge redirect (card): present when authentication is required
   next_action?: { type?: string; redirect_to_url?: { url?: string; return_url?: string } };
 };
