@@ -11,7 +11,7 @@ import { ventanaEntrega } from "@/lib/fulfillment";
 import { formatCents } from "@/lib/money";
 import { addToCart } from "@/app/cart/actions";
 import { precioConPromo, precioPar, tarifaUnica, type ComboConfig } from "@/lib/pricing";
-import { conSuela, esRunner, sinSuela } from "@/lib/suela";
+import { conSuela, esRunner, opcionesSuela, sinSuela } from "@/lib/suela";
 import { trackMeta } from "@/components/MetaPixel";
 import { metaContentId } from "@/lib/meta-content";
 import { notifyCartChanged } from "@/components/CartBadge";
@@ -170,7 +170,7 @@ export function CompraPdp({
   const base = sinSuela(color);
   const nombres = colores.map((c) => c.color);
   const muestras = [...new Set(nombres.map(sinSuela))].map((b) => colores.find((c) => c.color === conSuela(b, false, nombres))!);
-  const suelas = colores.filter((c) => sinSuela(c.color) === base).sort((a, b) => Number(esRunner(a.color)) - Number(esRunner(b.color)));
+  const suelas = opcionesSuela(color, nombres);
   const cambiarColor = (c: string) => {
     onColorChange(c);
     if (!variants.some((v) => v.color === c && v.size_value === size)) setSize(null);
@@ -181,6 +181,43 @@ export function CompraPdp({
   return (
     <div className="space-y-5">
       {error && <p role="alert" className="rounded-xl bg-accent-soft px-3 py-2 text-sm text-accent">{error}</p>}
+      {suelas && (
+        <div role="group" aria-label="Elige tu suela">
+          <p className="mb-2.5 text-lg font-bold tracking-tight">Elige tu suela</p>
+          <div className="grid grid-cols-2 gap-2.5">
+            {([[suelas.clasica, "Clásica", "Blanca, lisa"], [suelas.runner, "Runner", "Deportiva, piso dentado"]] as const).map(([c, nombre, detalle]) => {
+              const on = c === color;
+              const foto = colores.find((x) => x.color === c)?.foto;
+              return (
+                <button
+                  key={nombre}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => cambiarColor(c)}
+                  className={`relative flex flex-col overflow-hidden rounded-2xl bg-surface text-left ring-inset transition-shadow ${on ? "ring-[3px] ring-accent" : "ring-1 ring-border hover:ring-muted"}`}
+                >
+                  <span className="relative m-[3px] block shrink-0 aspect-[3/2] overflow-hidden rounded-t-[13px] bg-white">
+                    {foto && <Image src={foto} alt="" fill sizes="210px" className="object-cover object-[50%_60%]" />}
+                  </span>
+                  {nombre === "Runner" && (
+                    <span className="absolute left-2.5 top-2.5 rounded-full bg-accent px-2 py-0.5 text-[11px] font-bold text-accent-contrast">Nueva</span>
+                  )}
+                  <span className="flex items-center gap-2.5 px-3 pb-3 pt-1.5">
+                    <span aria-hidden className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ${on ? "bg-accent text-accent-contrast" : "ring-1 ring-inset ring-muted"}`}>
+                      {on && <Check size={11} weight="bold" />}
+                    </span>
+                    <span>
+                      <span className="block text-[15px] font-bold leading-tight">{nombre}</span>
+                      <span className="block text-[11.5px] leading-tight text-muted">{sinSuela(c) === base ? detalle : `En ${sinSuela(c)}`}</span>
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* color como foto: los modelos se parecen y el nombre no basta */}
       {colores.length > 0 && (
         <div>
@@ -199,34 +236,6 @@ export function CompraPdp({
                 className={`relative h-14 w-14 overflow-hidden rounded-xl border-2 bg-elevated transition-colors ${sinSuela(c.color) === base ? "border-text" : "border-border hover:border-muted"}`}
               >
                 {c.foto ? <Image src={c.foto} alt="" fill sizes="56px" className="object-cover" /> : <span className="text-[10px] capitalize">{c.color}</span>}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {suelas.length > 1 && (
-        <div role="group" aria-label="Suela">
-          <div className="mb-2 flex justify-between text-[13px]">
-            <span className="font-semibold">Suela</span>
-            <span className="text-muted">{esRunner(color) ? "Runner" : "Clásica"}</span>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            {suelas.map((c) => (
-              <button
-                key={c.color}
-                type="button"
-                aria-pressed={c.color === color}
-                onClick={() => cambiarColor(c.color)}
-                className={`flex items-center gap-2.5 rounded-xl border border-border bg-surface p-1.5 text-left ${c.color === color ? "ring-2 ring-text" : ""}`}
-              >
-                <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-elevated">
-                  {c.foto && <Image src={c.foto} alt="" fill sizes="56px" className="object-cover" />}
-                </span>
-                <span>
-                  <span className="block text-sm font-semibold">{esRunner(c.color) ? "Runner" : "Clásica"}</span>
-                  <span className="block text-[11.5px] leading-tight text-muted">{esRunner(c.color) ? "Deportiva, piso dentado" : "Blanca, lisa"}</span>
-                </span>
               </button>
             ))}
           </div>

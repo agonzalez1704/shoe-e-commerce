@@ -10,12 +10,13 @@ type Img = { url: string; alt?: string | null };
 // van a todo el ancho y se cambian sin apuntarle a una flecha. En escritorio,
 // rejilla: la primera grande y el resto en dos columnas. Tocar = ampliar.
 export function GaleriaPdp({
-  images, name, onOpen, badge,
+  images, name, onOpen, badge, children,
 }: {
   images: Img[];
   name: string;
   onOpen: (i: number) => void;
   badge?: string | null;
+  children?: React.ReactNode; // control sobre la foto, solo celular
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [activa, setActiva] = useState(0);
@@ -59,6 +60,7 @@ export function GaleriaPdp({
           ))}
         </div>
         {badge && <Etiqueta texto={badge} />}
+        {children}
         {images.length > 1 && (
           <>
             <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5">

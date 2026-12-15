@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { opcionesSuela } from "@/lib/suela";
 import { useEffect, useMemo, useState } from "react";
 import { useQueryState, parseAsString } from "nuqs";
 import { Truck, ShieldCheck, ArrowsClockwise, Hammer, Lightning, Sparkle, Tag, Check } from "@phosphor-icons/react";
@@ -247,13 +248,25 @@ export function ProductDetail({
       color: c,
       foto: product.images.find((i) => i.color === c)?.url ?? null,
     }));
+    const suelas = opcionesSuela(color, colors);
     const conClasico = combo ? precioPar(combo, esExotico ? 1 : 0) : null;
     return (
       <div className="pb-36 md:pb-0">
         {lightboxEl}
 
         <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_420px] md:gap-12 lg:gap-16">
-          <GaleriaPdp images={gallery} name={product.name} onOpen={setLightbox} badge={masVendido ? "Más vendido" : null} />
+          <GaleriaPdp images={gallery} name={product.name} onOpen={setLightbox} badge={masVendido ? "Más vendido" : null}>
+            {suelas && (
+              <div role="group" aria-label="Suela" className="absolute right-3 top-3 flex items-center rounded-full bg-white p-1 text-[13px] font-semibold text-zinc-900 shadow-[0_1px_6px_rgba(0,0,0,0.22)]">
+                <span className="pl-2 pr-1.5 text-zinc-500">Suela</span>
+                {([[suelas.clasica, "Clásica"], [suelas.runner, "Runner"]] as const).map(([c, nombre]) => (
+                  <button key={nombre} type="button" aria-pressed={c === color} onClick={() => setColor(c)} className={`rounded-full px-3 py-2 ${c === color ? "bg-zinc-900 text-white" : ""}`}>
+                    {nombre}
+                  </button>
+                ))}
+              </div>
+            )}
+          </GaleriaPdp>
 
           <div className="space-y-5 md:sticky md:top-24 md:self-start">
             {/* Rediseño 2026-11: una columna en orden de lectura. Prueba social,
