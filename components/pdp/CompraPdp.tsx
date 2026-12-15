@@ -11,6 +11,7 @@ import { ventanaEntrega } from "@/lib/fulfillment";
 import { formatCents } from "@/lib/money";
 import { addToCart } from "@/app/cart/actions";
 import { precioConPromo, precioPar, tarifaUnica, type ComboConfig } from "@/lib/pricing";
+import { conSuela, esRunner, sinSuela } from "@/lib/suela";
 import { trackMeta } from "@/components/MetaPixel";
 import { metaContentId } from "@/lib/meta-content";
 import { notifyCartChanged } from "@/components/CartBadge";
@@ -166,6 +167,15 @@ export function CompraPdp({
     </div>
   );
 
+  const base = sinSuela(color);
+  const nombres = colores.map((c) => c.color);
+  const muestras = [...new Set(nombres.map(sinSuela))].map((b) => colores.find((c) => c.color === conSuela(b, false, nombres))!);
+  const suelas = colores.filter((c) => sinSuela(c.color) === base).sort((a, b) => Number(esRunner(a.color)) - Number(esRunner(b.color)));
+  const cambiarColor = (c: string) => {
+    onColorChange(c);
+    if (!variants.some((v) => v.color === c && v.size_value === size)) setSize(null);
+  };
+
   const etiquetaSolo = elegida && sized ? `${talla(elegida)} · ${redondo(precioCents)}` : redondo(precioCents);
 
   return (
@@ -176,22 +186,47 @@ export function CompraPdp({
         <div>
           <div className="mb-2 flex justify-between text-[13px]">
             <span className="font-semibold">Color</span>
-            <span className="capitalize text-muted">{color}</span>
+            <span className="capitalize text-muted">{base}</span>
           </div>
           <div className="flex flex-wrap gap-2">
-            {colores.map((c) => (
+            {muestras.map((c) => (
               <button
                 key={c.color}
                 type="button"
-                aria-label={c.color}
-                aria-pressed={c.color === color}
-                onClick={() => {
-                  onColorChange(c.color);
-                  if (!variants.some((v) => v.color === c.color && v.size_value === size)) setSize(null);
-                }}
-                className={`relative h-14 w-14 overflow-hidden rounded-xl border-2 bg-elevated transition-colors ${c.color === color ? "border-text" : "border-border hover:border-muted"}`}
+                aria-label={sinSuela(c.color)}
+                aria-pressed={sinSuela(c.color) === base}
+                onClick={() => cambiarColor(conSuela(sinSuela(c.color), esRunner(color), nombres))}
+                className={`relative h-14 w-14 overflow-hidden rounded-xl border-2 bg-elevated transition-colors ${sinSuela(c.color) === base ? "border-text" : "border-border hover:border-muted"}`}
               >
                 {c.foto ? <Image src={c.foto} alt="" fill sizes="56px" className="object-cover" /> : <span className="text-[10px] capitalize">{c.color}</span>}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {suelas.length > 1 && (
+        <div role="group" aria-label="Suela">
+          <div className="mb-2 flex justify-between text-[13px]">
+            <span className="font-semibold">Suela</span>
+            <span className="text-muted">{esRunner(color) ? "Runner" : "Clásica"}</span>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {suelas.map((c) => (
+              <button
+                key={c.color}
+                type="button"
+                aria-pressed={c.color === color}
+                onClick={() => cambiarColor(c.color)}
+                className={`flex items-center gap-2.5 rounded-xl border border-border bg-surface p-1.5 text-left ${c.color === color ? "ring-2 ring-text" : ""}`}
+              >
+                <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-elevated">
+                  {c.foto && <Image src={c.foto} alt="" fill sizes="56px" className="object-cover" />}
+                </span>
+                <span>
+                  <span className="block text-sm font-semibold">{esRunner(c.color) ? "Runner" : "Clásica"}</span>
+                  <span className="block text-[11.5px] leading-tight text-muted">{esRunner(c.color) ? "Deportiva, piso dentado" : "Blanca, lisa"}</span>
+                </span>
               </button>
             ))}
           </div>

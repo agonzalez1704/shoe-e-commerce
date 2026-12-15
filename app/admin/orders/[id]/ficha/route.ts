@@ -3,6 +3,7 @@ import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf
 import { requirePermiso } from "@/lib/permisos-guard";
 import { SITE_NAME } from "@/lib/site";
 import { ventanaEntrega } from "@/lib/fulfillment";
+import { esRunner, sinSuela } from "@/lib/suela";
 
 // Ficha de producción (tarjeta de corte) para la fábrica: una tarjeta por
 // modelo+color del pedido (un combo de 2 modelos = 2 fichas). Réplica de la
@@ -60,7 +61,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     const { talla, color } = parseVariant(it.variant_label ?? "");
     const key = `${it.product_name}|${color}`;
     const v = it.variants as unknown as { products: { suela: string | null } | null } | null;
-    const f = fichas.get(key) ?? { estilo: it.product_name, color, suela: v?.products?.suela ?? null, cantidades: new Map() };
+    const f = fichas.get(key) ?? { estilo: it.product_name, color: sinSuela(color), suela: esRunner(color) ? "Runner" : v?.products?.suela ?? null, cantidades: new Map() };
     f.cantidades.set(talla, (f.cantidades.get(talla) ?? 0) + it.quantity);
     fichas.set(key, f);
   }

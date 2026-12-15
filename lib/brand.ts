@@ -282,9 +282,20 @@ const BRANDS: Record<string, BrandConfig> = {
       // y ya aprobadas, no material inventado para llenar el carrusel.
       slides: [
         {
-          // Lanzamiento Acrópolis en piel azul (dic 2026), primero por pedido del
-          // dueño. Póster: bodegón orgánico en luz azul (Higgsfield, desde fotos
-          // reales) con logo y copy horneados ("Azul", guiño al título de la
+          // Lanzamiento New Jersey con suela Runner (dic 2026), primero por pedido
+          // del dueño. Póster con logo y copy horneados, hecho desde fotos reales.
+          // Fuente HTML en new-jersey-runner/ (no versionada).
+          image: "/blade-hero-nj-runner.webp",
+          imageMobile: "/blade-hero-nj-runner-movil.webp",
+          eyebrow: "",
+          titleTop: "",
+          ctaLabel: "Ver New Jersey Runner",
+          ctaHref: "/products/new-jersey?color=shedron%2Fhueso%20suela%20runner",
+          ctaAbajo: true,
+        },
+        {
+          // Lanzamiento Acrópolis en piel azul (dic 2026). Póster:
+          // bodegón orgánico en luz azul (Higgsfield, desde fotos reales) con logo y copy horneados ("Azul", guiño al título de la
           // canción; el copy es propio). Las 3 agujetas son las que incluye el azul.
           // Fuente HTML en acropolis-nuevos/ (no versionada). Botón abajo, sin badge:
           // el logo ya va arriba a la izquierda.
