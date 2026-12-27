@@ -40,7 +40,7 @@ export function AvisoTemporada() {
     if (Date.now() >= HASTA) return;
     if (FUERA.some((r) => pathname?.startsWith(r))) return;
     try {
-      if (localStorage.getItem(VISTO)) return;
+      if (localStorage.getItem(VISTO) || sessionStorage.getItem(TEMPORADA_EN_VISITA)) return;
       localStorage.setItem(VISTO, "1");
       sessionStorage.setItem(TEMPORADA_EN_VISITA, "1");
     } catch {

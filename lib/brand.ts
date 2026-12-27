@@ -232,6 +232,7 @@ export type BrandConfig = {
   mark?: string; // optional inline SVG (uses var(--accent)/currentColor) shown before the wordmark
   announcement?: string; // top bar text
   announcementHref?: string; // a donde lleva la barra (default /products)
+  comboHasta?: string;   // fin del combo: hasta esa hora sale el modal de últimos días
   announcementDespues?: { desde: string; text: string; href?: string }; // relevo de la barra a partir de esa hora
   seoSuffix?: string;    // appended to <title> default + OG, e.g. "calzado de piel hecho en México"
   catalogNote?: string;  // the line under "Tienda" on the catalogue, e.g. "envío gratis a todo México"
@@ -577,6 +578,7 @@ const BRANDS: Record<string, BrandConfig> = {
     emailFrom: "Blade <pedidos@calzadoblade.com>",
     announcement: "2 PARES POR $1,999 · tú eliges la pareja · Envío gratis a todo México",
     announcementHref: "/combo",
+    comboHasta: FIN_COMBO,
     announcementDespues: { desde: FIN_COMBO, text: "Piel genuina hecha a mano en León · Envío gratis a todo México" },
     seoSuffix: "calzado de piel hecho en México",
     catalogNote: "piel genuina · envío gratis",
