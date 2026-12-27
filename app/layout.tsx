@@ -11,6 +11,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { StorefrontOnly } from "@/components/StorefrontOnly";
 import { Logo } from "@/components/Logo";
 import { Suspense } from "react";
+import { cacheLife } from "next/cache";
 import { SiteHeader } from "@/components/SiteHeader";
 import { BarraPedido, CuentaIcono } from "@/components/PedidoReciente";
 import { BienvenidaSesion } from "@/components/BienvenidaSesion";
@@ -78,11 +79,19 @@ const siteJsonLd = {
 // set theme before paint to avoid a flash of the wrong mode
 const themeScript = `(function(){try{var t=localStorage.getItem('theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');}catch(e){}})();`;
 
+// La barra cambia sola a su hora: mismo patrón que slidesVigentes en la portada.
+async function barraVigente() {
+  "use cache";
+  cacheLife("minutes");
+  const { announcement: text, announcementHref: href, announcementDespues: despues } = activeBrand;
+  return despues && Date.parse(despues.desde) <= Date.now() ? despues : { text, href };
+}
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Header and footer share one fetch per request (listCategories is cache()d).
   // A store with no categories yet — Blade today — gets neither the menu nor the
   // footer column, rather than three links to pages that do not exist.
-  const categories = await listCategories();
+  const [categories, barra] = await Promise.all([listCategories(), barraVigente()]);
   return (
     <html lang="es-MX" className={`${outfit.variable} ${jetbrains.variable}`} suppressHydrationWarning>
       <head>
@@ -119,9 +128,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Suspense fallback={null}>
             <BarraPedido />
           </Suspense>
-          <Link href={activeBrand.announcementHref ?? "/products"} className="block bg-text text-bg transition-opacity hover:opacity-90">
+          <Link href={barra.href ?? "/products"} className="block bg-text text-bg transition-opacity hover:opacity-90">
             <p className="mx-auto max-w-6xl px-4 py-2 text-center text-xs font-medium">
-              {activeBrand.announcement ?? "Envíos a todo México"}
+              {barra.text ?? "Envíos a todo México"}
             </p>
           </Link>
           <SiteHeader

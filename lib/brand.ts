@@ -232,6 +232,7 @@ export type BrandConfig = {
   mark?: string; // optional inline SVG (uses var(--accent)/currentColor) shown before the wordmark
   announcement?: string; // top bar text
   announcementHref?: string; // a donde lleva la barra (default /products)
+  announcementDespues?: { desde: string; text: string; href?: string }; // relevo de la barra a partir de esa hora
   seoSuffix?: string;    // appended to <title> default + OG, e.g. "calzado de piel hecho en México"
   catalogNote?: string;  // the line under "Tienda" on the catalogue, e.g. "envío gratis a todo México"
   // Palomitas bajo "Tienda" en el catálogo; cuando están, reemplazan a catalogNote.
@@ -245,6 +246,10 @@ export type BrandConfig = {
 const STORAGE = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/product-images`;
 const BLADE_ASSETS = `${STORAGE}/blade`;
 const BLADE_LANDING = `${BLADE_ASSETS}/landing`;
+
+// 31 dic 2026 23:59 hora del centro: fin del combo 2 x $1,999. El precio lo quita
+// la migración 0081 a la misma hora; si cambia la fecha, cambia en los dos lados.
+const FIN_COMBO = "2027-01-01T06:00:00Z";
 
 const BRANDS: Record<string, BrandConfig> = {
   // ---- Brand 1 (live) — Blade · calzadoblade.com ----
@@ -336,12 +341,25 @@ const BRANDS: Record<string, BrandConfig> = {
         {
           // La misma garra después del Buen Fin, sin la promo.
           desde: "2026-11-18T06:00:00Z",
+          hasta: FIN_COMBO,
           image: "/blade-hero-garra.webp",
           imageMobile: "/blade-hero-garra-movil.webp",
           eyebrow: "",
           titleTop: "Atrapa tu",
           titleBottom: "par perfecto.",
           body: "Piel genuina hecha a mano en León. Arma tu combo: 2 pares por $1,999.",
+          ctaLabel: "Elige tu par",
+          ctaHref: "/products",
+        },
+        {
+          // La garra sin combo.
+          desde: FIN_COMBO,
+          image: "/blade-hero-garra.webp",
+          imageMobile: "/blade-hero-garra-movil.webp",
+          eyebrow: "",
+          titleTop: "Atrapa tu",
+          titleBottom: "par perfecto.",
+          body: "Piel genuina hecha a mano en León.",
           ctaLabel: "Elige tu par",
           ctaHref: "/products",
         },
@@ -377,6 +395,7 @@ const BRANDS: Record<string, BrandConfig> = {
           // y el boton abajo para no taparlo. En movil va la version vertical
           // (2:3); el hero es 4:5, asi que `focal` la recorta arriba y abajo sin
           // perder el logo ni la suela.
+          hasta: FIN_COMBO,
           image: "/blade-hero-bolton.webp",
           imageMobile: "/blade-hero-bolton-movil.webp",
           focal: "50% 30%",
@@ -385,6 +404,19 @@ const BRANDS: Record<string, BrandConfig> = {
           badge: { label: "Nuevo", detail: "Bolton", href: "/products/bolton" },
           ctaLabel: "Arma tu combo",
           ctaHref: "/combo",
+          ctaAbajo: true,
+        },
+        {
+          // El mismo poster sin combo.
+          desde: FIN_COMBO,
+          image: "/blade-hero-bolton.webp",
+          imageMobile: "/blade-hero-bolton-movil.webp",
+          focal: "50% 30%",
+          eyebrow: "",
+          titleTop: "",
+          badge: { label: "Nuevo", detail: "Bolton", href: "/products/bolton" },
+          ctaLabel: "Ver Bolton",
+          ctaHref: "/products/bolton",
           ctaAbajo: true,
         },
         {
@@ -545,6 +577,7 @@ const BRANDS: Record<string, BrandConfig> = {
     emailFrom: "Blade <pedidos@calzadoblade.com>",
     announcement: "2 PARES POR $1,999 · tú eliges la pareja · Envío gratis a todo México",
     announcementHref: "/combo",
+    announcementDespues: { desde: FIN_COMBO, text: "Piel genuina hecha a mano en León · Envío gratis a todo México" },
     seoSuffix: "calzado de piel hecho en México",
     catalogNote: "piel genuina · envío gratis",
     catalogChecklist: ["Envío gratis", "Primer cambio sin costo", "Piel genuina, hecho a mano"],
