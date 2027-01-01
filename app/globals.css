@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* `dark:` sigue al tema de la tienda (el botón de la luna), no al del sistema. */
+@custom-variant dark (&:where([data-theme="dark"] *));
+
 /* ============================================================
    Semantic theme tokens. Values swap on [data-theme]; components
    reference the mapped Tailwind utilities (bg-surface, text-muted…)
@@ -75,12 +78,26 @@
   --color-popover: var(--elevated);
   --color-popover-foreground: var(--text);
   --color-accent-foreground: var(--accent-contrast);
+  --color-card: var(--surface);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--accent-contrast);
+  --color-success: var(--color-green-500);
+  --color-success-foreground: var(--color-green-700);
+  --color-warning: var(--color-amber-500);
+  --color-warning-foreground: var(--color-amber-700);
   --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
-* {
+/* Los componentes de registry (data-slot) traen su propio color de borde; fuera
+   de una capa esta regla les ganaría siempre. */
+*:not([data-slot]) {
   border-color: var(--border);
+}
+@layer base {
+  [data-slot] {
+    border-color: var(--border);
+  }
 }
 
 body {
